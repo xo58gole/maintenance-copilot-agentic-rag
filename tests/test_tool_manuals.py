@@ -48,4 +48,4 @@ def test_the_result_reports_whether_dense_retrieval_ran():
 def test_evidence_text_is_capped():
     long_chunk = Chunk("c:1:1:0", "D", "T", "1", 1, "word " * 500, False)
     r = make_tool(Retriever([long_chunk], None, SETTINGS)).run(query="word")
-    assert len(r.evidence[0].text) <= 700
+    assert len(r.evidence[0].text) <= 800

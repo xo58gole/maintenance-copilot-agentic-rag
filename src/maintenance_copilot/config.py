@@ -18,11 +18,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @dataclass(frozen=True)
 class Settings:
-    # Models. qwen3:4b is the default because it chooses between four tools far
-    # more reliably than llama3.2:3b, which stays supported as the small fallback.
-    gen_model: str = "qwen3:4b"
+    # llama3.2:3b is the default on measurement, not on reputation: on this
+    # hardware it chose the right tool in 4 of 4 cases in 29 seconds, while
+    # qwen3:4b managed 2 of 4 in 357 seconds because its thinking mode spends the
+    # token budget before emitting a call. See scripts/compare_models.py.
+    gen_model: str = "llama3.2:3b"
     embed_model: str = "nomic-embed-text"
     ollama_url: str = "http://127.0.0.1:11434"
+    # Caps runaway generation. A reasoning model can otherwise spend minutes
+    # thinking out loud on a CPU before saying anything useful.
+    num_predict: int = 600
 
     # Project 03's RUL API. Port 8000 is its default; this repo serves on 8010.
     rul_api_url: str = "http://127.0.0.1:8000"
@@ -33,9 +38,14 @@ class Settings:
     fixtures_dir: Path = ROOT / "data" / "fixtures" / "rul"
     tickets_dir: Path = ROOT / "out" / "tickets"
 
-    max_steps: int = 6
+    # The longest legitimate chain is two tools. With the duplicate-call guard in the
+    # agent, three steps is headroom rather than a budget to be spent.
+    max_steps: int = 3
     max_seconds: float = 180.0
-    retrieval_k: int = 5
+    # k = 4. On a CPU the retrieved text is the largest part of the prompt and prompt
+    # processing is the largest part of the latency, so k is a latency setting as much
+    # as a quality one. k = 3 measurably lost answers; the fifth passage did not add any.
+    retrieval_k: int = 4
     rrf_k: int = 60
     sql_row_cap: int = 50
 

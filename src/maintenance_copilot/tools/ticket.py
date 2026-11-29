@@ -16,9 +16,12 @@ from . import Evidence, Tool, ToolResult, obj
 PRIORITIES = ("low", "medium", "high")
 
 DESCRIPTION = (
-    "Draft a maintenance ticket for one engine, once you know what the problem is and what "
-    "should be done about it. Use this only after you have gathered the evidence. The ticket is "
-    "written to a file for a human to review and is never sent to anyone."
+    "Draft a maintenance ticket for one engine. Call this ONLY when the technician has "
+    "explicitly asked for a ticket to be raised, drafted, created or opened. Never call it to "
+    "answer a question such as 'why is this engine at risk' or 'what should I do' - those are "
+    "answered with words, not with a ticket. Never invent the problem or the actions: use what "
+    "the technician asked for and what the evidence shows. The ticket is written to a file for a "
+    "human to review and is never sent to anyone."
 )
 
 HEADER = (

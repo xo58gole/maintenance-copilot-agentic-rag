@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbofan maintenance copilot — agentic RAG, measured</title>
+<meta name="description" content="An agentic RAG copilot for turbofan maintenance: four tools, cited answers, and a 45-question evaluation with a held-out split.">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --line: #e1e0d9;
+    --blue: #2a78d6; --orange: #eb6834; --aqua: #1baf7a; --yellow: #eda100; --magenta: #e87ba4;
+    --neutral: #c3c2b7; --btn-bg: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --line: #2c2c2a;
+      --blue: #3987e5; --orange: #d95926; --aqua: #199e70; --yellow: #c98500; --magenta: #d55181;
+      --neutral: #52514e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right));
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 0 72px; }
+  .eyebrow { color: var(--ink-2); font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; margin: 0 0 8px; }
+  h1 { font-size: clamp(1.7rem, 4.4vw, 2.5rem); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
+  .lead { font-size: clamp(1rem, 2.2vw, 1.18rem); color: var(--ink-2); margin: 0 0 18px; max-width: 70ch; }
+  .lead strong { color: var(--ink); }
+  .byline { color: var(--ink-2); font-size: .9rem; margin: 0 0 18px; }
+  .byline a { color: var(--blue); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .chips li {
+    font-size: .76rem; color: var(--ink-2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 11px; background: var(--surface);
+  }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 36px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .kpi .label { font-size: .78rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .value { font-size: clamp(1.6rem, 3.6vw, 2.1rem); font-weight: 650; margin: 6px 0 2px; letter-spacing: -.02em; }
+  .kpi .value span { font-size: .55em; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+  .kpi .note { font-size: .8rem; color: var(--ink-2); }
+  h2 { font-size: 1.12rem; margin: 34px 0 4px; letter-spacing: -.005em; }
+  .takeaway { color: var(--ink-2); margin: 0 0 14px; max-width: 78ch; font-size: .95rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .chart { width: 100%; height: 400px; }
+  .chart.short { height: 330px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink-2); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr.focus td { background: color-mix(in srgb, var(--blue) 11%, transparent); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0 0; }
+  .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+  .stage .n { font-size: .72rem; color: var(--ink-2); letter-spacing: .06em; }
+  .stage .t { font-weight: 650; margin: 3px 0 4px; font-size: .94rem; }
+  .stage .d { font-size: .82rem; color: var(--ink-2); }
+  .demo .q { font-weight: 650; margin: 0 0 10px; }
+  .demo .a { white-space: pre-wrap; margin: 0 0 14px; }
+  .demo h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); margin: 16px 0 6px; }
+  .demo ol { margin: 0; padding-left: 22px; font-size: .86rem; color: var(--ink-2); }
+  .demo ol li { margin-bottom: 4px; }
+  .demo code { font-size: .85em; word-break: break-word; }
+  .trace { font-size: .84rem; margin-top: 6px; }
+  .trace td, .trace th { text-align: left; }
+  .trace .args { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95em; word-break: break-all; }
+  footer { color: var(--ink-2); font-size: .85rem; border-top: 1px solid var(--line); margin-top: 44px; padding-top: 18px; }
+  footer a { color: var(--blue); }
+  footer dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 12px 0 0; }
+  footer dt { font-weight: 600; color: var(--ink); }
+  footer dd { margin: 0; }
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .pipeline { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    .chart { height: 360px; }
+  }
+  @media (max-width: 520px) {
+    .pipeline { grid-template-columns: 1fr; }
+    .chart { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow" id="eyebrow">Portfolio project 04 · agentic AI</p>
+  <h1>A maintenance copilot that chooses its own tools — and is scored on whether it chose right</h1>
+  <p class="lead" id="lead"></p>
+  <p class="byline">
+    Zainab Sohail · MSc Artificial Intelligence, FAU Erlangen-Nürnberg ·
+    <a href="https://github.com/xo58gole/turbofan-maintenance-copilot">Repository</a> ·
+    <a href="https://xo58gole.github.io/">Portfolio</a>
+  </p>
+  <ul class="chips">
+    <li>Agentic AI</li><li>RAG</li><li>LangGraph</li><li>Hybrid retrieval</li><li>Text-to-SQL</li>
+    <li>DuckDB</li><li>Tool calling</li><li>LLM evaluation</li><li>Local LLM</li><li>FastAPI</li>
+    <li>EU AI Act</li>
+  </ul>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section id="demo-section" class="demo" hidden>
+    <h2>One answer, end to end</h2>
+    <p class="takeaway">The question a technician would actually ask, with the tools the agent chose by itself and every source it used.</p>
+    <div class="card demo" id="demo"></div>
+  </section>
+
+  <h2>Where it is strong and where it is weak</h2>
+  <p class="takeaway" id="main-take"></p>
+  <div class="card"><div id="chart-main" class="chart"></div></div>
+
+  <div class="grid2">
+    <div>
+      <h2>What the answers are grounded in</h2>
+      <p class="takeaway" id="sources-take"></p>
+      <div class="card"><div id="chart-sources" class="chart short"></div></div>
+    </div>
+    <div>
+      <h2>Why not the bigger model</h2>
+      <p class="takeaway" id="models-take"></p>
+      <div class="card"><div id="chart-models" class="chart short"></div></div>
+    </div>
+  </div>
+
+  <h2>Scores by question category</h2>
+  <p class="takeaway">Multi-tool questions are the point of the project, so that row is highlighted. Blank cells mean the metric does not apply to that category.</p>
+  <div class="card"><table id="table"><thead></thead><tbody></tbody></table></div>
+
+  <h2>How it is built</h2>
+  <p class="takeaway">Five stages. Everything runs locally on a CPU-only laptop with no paid API.</p>
+  <div class="pipeline">
+    <div class="stage"><div class="n">01</div><div class="t">Ingest</div><div class="d">Four public-domain FAA powerplant chapters plus ten labelled synthetic work instructions, chunked per page so every citation names a real page.</div></div>
+    <div class="stage"><div class="n">02</div><div class="t">Index</div><div class="d">BM25 and nomic-embed-text vectors in DuckDB, fused by reciprocal rank. Vectors are committed so the numbers reproduce without Ollama.</div></div>
+    <div class="stage"><div class="n">03</div><div class="t">Decide</div><div class="d">A LangGraph agent picks among four tools, retries an invalid call once against the schema error, then falls back to a keyword route.</div></div>
+    <div class="stage"><div class="n">04</div><div class="t">Ground</div><div class="d">Manual passages, the SQL that ran, and the remaining-life API response. Any factual sentence without a citation is removed before you see it.</div></div>
+    <div class="stage"><div class="n">05</div><div class="t">Measure</div><div class="d">45 questions, 20 for tuning and 25 held out, scoring tool choice, retrieval, facts, citations and refusals.</div></div>
+  </div>
+
+  <footer>
+    <p id="provenance"></p>
+    <p>
+      Sensor data: <a href="https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/">NASA C-MAPSS</a> FD001 turbofan degradation set.
+      Manuals: FAA-H-8083-32B Aviation Maintenance Technician Handbook — Powerplant, a US government work in the public domain.
+      Work instructions beginning FD001-WI are synthetic, written for this project and labelled as such in their own text and in every citation.
+      Code MIT.
+    </p>
+    <dl>
+      <dt>Tool choice</dt><dd>The agent called exactly the expected tools, in the expected order.</dd>
+      <dt>Retrieval recall@k</dt><dd>Share of gold pages that appear among the answer's citations, scored at page level so it survives re-chunking.</dd>
+      <dt>Fact coverage</dt><dd>Share of the required facts for a question that appear in the answer. Each fact was verified against the database, the API or the cited page.</dd>
+      <dt>Citation coverage</dt><dd>Share of factual sentences carrying a citation marker that names a real source.</dd>
+      <dt>Refusal accuracy</dt><dd>Share of the deliberately unanswerable questions the copilot declined instead of inventing an answer.</dd>
+    </dl>
+  </footer>
+</main>
+
+<script>
+const D = window.DATA;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const dark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+const pct = v => (v === null || v === undefined) ? "—" : Math.round(v * 100) + "%";
+const el = id => document.getElementById(id);
+const KINDS = ["manual", "sql", "rul_chain", "multi_tool", "ticket", "unanswerable"];
+const KIND_LABEL = {
+  manual: "Manual lookup", sql: "Sensor &amp; log SQL", rul_chain: "Remaining-life chain",
+  multi_tool: "Multi-tool", ticket: "Ticket drafting", unanswerable: "Must refuse"
+};
+const label = k => (KIND_LABEL[k] || k).replace("&amp;", "&");
+
+const overall = D.summary.overall;
+const byKind = D.summary.by_kind;
+
+/* ---------- header, KPIs ---------- */
+el("eyebrow").textContent = `Portfolio project 04 · agentic AI · ${D.meta.questions} held-out questions`;
+el("lead").innerHTML =
+  `A technician asks in plain English. The agent decides which of four tools to use, then answers with a ` +
+  `citation on every claim. On the held-out half of the evaluation it picks the exact right tool sequence ` +
+  `<strong>${pct(overall.tool_exact)}</strong> of the time, grounds <strong>${pct(overall.citation_coverage)}</strong> ` +
+  `of its factual sentences, and declines <strong>${pct(overall.refusal_accuracy)}</strong> of the questions ` +
+  `built to have no answer — running entirely on a CPU-only laptop with no paid API.`;
+
+const kpis = [
+  { label: "Tool choice", value: pct(overall.tool_exact), note: `exact sequence on ${overall.questions} held-out questions` },
+  { label: "Retrieval recall@k", value: pct(overall.recall_at_k), note: `gold page cited, k = ${D.meta.retrieval_k}` },
+  { label: "Citation coverage", value: pct(overall.citation_coverage), note: "factual sentences carrying a real source" },
+  { label: "Refusal accuracy", value: pct(overall.refusal_accuracy), note: `${overall.forbidden_hits} forbidden statements made` }
+];
+el("kpis").innerHTML = kpis.map(k =>
+  `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="note">${k.note}</div></div>`
+).join("");
+
+el("provenance").textContent =
+  `Model ${D.meta.model} with ${D.meta.embed_model} embeddings. ` +
+  `${D.corpus.chunks_total} chunks over ${D.corpus.pages_indexed} pages from ${D.corpus.documents} documents ` +
+  `(${D.corpus.chunks_faa} FAA, ${D.corpus.chunks_synthetic} synthetic); ` +
+  `${D.corpus.pages_dropped} of ${D.corpus.pages_seen} PDF pages were dropped as unextractable. ` +
+  `Evaluated on the ${D.meta.split} split, run ${D.meta.run_at}, corpus ${D.meta.corpus_fingerprint}.`;
+
+/* ---------- worked example ---------- */
+if (D.demo) {
+  el("demo-section").hidden = false;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  el("demo").innerHTML =
+    `<p class="q">${esc(D.demo.question)}</p>` +
+    `<p class="a">${esc(D.demo.answer)}</p>` +
+    `<h3>Tool trace (${D.demo.seconds} s)</h3>` +
+    `<table class="trace"><thead><tr><th>#</th><th>Tool</th><th>Arguments</th><th>Result</th></tr></thead><tbody>` +
+    D.demo.trace.map(s =>
+      `<tr><td>${s.step}</td><td>${esc(s.tool)}</td><td class="args">${esc(JSON.stringify(s.arguments))}</td>` +
+      `<td>${esc(s.result_summary)}</td></tr>`
+    ).join("") +
+    `</tbody></table>` +
+    `<h3>Sources</h3><ol>` + D.demo.citations.map(c => `<li><code>${esc(c)}</code></li>`).join("") + `</ol>`;
+}
+
+/* ---------- charts ---------- */
+const layoutBase = () => ({
+  paper_bgcolor: "rgba(0,0,0,0)",
+  plot_bgcolor: "rgba(0,0,0,0)",
+  font: { family: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 12, color: css("--ink-2") },
+  margin: { l: 56, r: 18, t: 18, b: 56 },
+  hoverlabel: { bgcolor: css("--surface"), bordercolor: css("--line"), font: { color: css("--ink") } },
+  showlegend: true,
+  legend: { orientation: "h", y: -0.22, x: 0, font: { color: css("--ink-2") } }
+});
+const config = { displayModeBar: false, responsive: true };
+const narrow = () => window.innerWidth < 760;
+
+function drawMain() {
+  const kinds = KINDS.filter(k => byKind[k]);
+  const series = [
+    { key: "tool_exact", name: "Tool choice (exact)", colour: css("--blue") },
+    { key: "recall_at_k", name: "Retrieval recall@k", colour: css("--aqua") },
+    { key: "fact_coverage", name: "Fact coverage", colour: css("--orange") }
+  ];
+  const traces = series.map(s => ({
+    type: "bar",
+    name: s.name,
+    x: kinds.map(k => label(k) + (narrow() ? "" : ` (${byKind[k].questions})`)),
+    y: kinds.map(k => byKind[k][s.key] === null ? null : byKind[k][s.key] * 100),
+    marker: { color: s.colour },
+    hovertemplate: `%{x}<br>${s.name}: %{y:.0f}%<extra></extra>`
+  }));
+  Plotly.newPlot("chart-main", traces, Object.assign(layoutBase(), {
+    barmode: "group",
+    yaxis: { title: narrow() ? "%" : "Score (%)", range: [0, 105], fixedrange: true, gridcolor: css("--line"), ticksuffix: "%" },
+    xaxis: { fixedrange: true, automargin: true, tickangle: narrow() ? -35 : 0 }
+  }), config);
+}
+
+function drawSources() {
+  const entries = Object.entries(D.sources);
+  const colours = { "FAA handbook": css("--blue"), "Synthetic work instruction": css("--magenta"),
+                    "SQL query": css("--aqua"), "RUL model API": css("--orange"),
+                    "Drafted ticket": css("--yellow"), "Other": css("--neutral") };
+  Plotly.newPlot("chart-sources", [{
+    type: "bar", orientation: "h",
+    x: entries.map(e => e[1]),
+    y: entries.map(e => e[0]),
+    marker: { color: entries.map(e => colours[e[0]] || css("--neutral")) },
+    hovertemplate: "%{y}: %{x} citations<extra></extra>"
+  }], Object.assign(layoutBase(), {
+    showlegend: false,
+    margin: { l: narrow() ? 110 : 158, r: 24, t: 10, b: 44 },
+    xaxis: { title: "Citations across all answers", fixedrange: true, gridcolor: css("--line") },
+    yaxis: { fixedrange: true, automargin: true }
+  }), config);
+}
+
+function drawModels() {
+  const box = el("chart-models");
+  if (!D.model_comparison) {
+    box.closest(".grid2 > div").hidden = true;
+    return;
+  }
+  const names = Object.keys(D.model_comparison.models);
+  const acc = names.map(n => D.model_comparison.models[n].accuracy * 100);
+  const secs = names.map(n => D.model_comparison.models[n].mean_seconds);
+  Plotly.newPlot("chart-models", [{
+    type: "bar",
+    x: names,
+    y: acc,
+    marker: { color: names.map((n, i) => i === 0 ? css("--blue") : css("--neutral")) },
+    text: secs.map(s => `${s} s per call`),
+    textposition: "outside",
+    cliponaxis: false,
+    hovertemplate: "%{x}<br>tool choice: %{y:.0f}%<br>%{text}<extra></extra>"
+  }], Object.assign(layoutBase(), {
+    showlegend: false,
+    yaxis: { title: "Tool choice (%)", range: [0, 118], fixedrange: true, gridcolor: css("--line"), ticksuffix: "%" },
+    xaxis: { fixedrange: true, automargin: true }
+  }), config);
+}
+
+el("main-take").textContent =
+  `Single-tool questions are close to solved. The honest weak spots are the multi-tool chains, ` +
+  `where a 3-billion-parameter model has to keep a plan in its head, and refusals, where saying ` +
+  `"the sources do not cover this" competes with the urge to be helpful.`;
+el("sources-take").textContent =
+  `Answers are grounded in four different kinds of source, not just retrieved text: handbook pages, ` +
+  `synthetic work instructions, the SQL that actually ran, and the remaining-life API response.`;
+el("models-take").textContent =
+  D.model_comparison
+    ? `The obvious choice was wrong. A 4B reasoning model spends its token budget thinking out loud and ` +
+      `often never emits a tool call at all, which on four CPU cores costs both accuracy and minutes.`
+    : "";
+
+/* ---------- table ---------- */
+function drawTable() {
+  const head = ["Category", "n", "Tool choice", "Recall@k", "Facts", "Citations", "Median time"];
+  el("table").querySelector("thead").innerHTML =
+    "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>";
+  const rows = KINDS.filter(k => byKind[k]).map(k => {
+    const s = byKind[k];
+    return `<tr class="${k === "multi_tool" ? "focus" : ""}">` +
+      `<td>${label(k)}</td><td>${s.questions}</td><td>${pct(s.tool_exact)}</td>` +
+      `<td>${pct(s.recall_at_k)}</td><td>${pct(s.fact_coverage)}</td>` +
+      `<td>${pct(s.citation_coverage)}</td><td>${s.median_seconds} s</td></tr>`;
+  });
+  rows.push(
+    `<tr><td><strong>All held out</strong></td><td>${overall.questions}</td><td>${pct(overall.tool_exact)}</td>` +
+    `<td>${pct(overall.recall_at_k)}</td><td>${pct(overall.fact_coverage)}</td>` +
+    `<td>${pct(overall.citation_coverage)}</td><td>${overall.median_seconds} s</td></tr>`
+  );
+  el("table").querySelector("tbody").innerHTML = rows.join("");
+}
+
+function drawAll() { drawMain(); drawSources(); drawModels(); }
+drawAll();
+drawTable();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll);
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawAll, 180); });
+</script>
+</body>
+</html>

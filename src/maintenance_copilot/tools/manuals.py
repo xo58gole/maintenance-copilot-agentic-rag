@@ -6,13 +6,20 @@ from ..llm import LLMClient
 from ..retrieval import Retriever
 from . import Evidence, Tool, ToolResult, obj
 
-MAX_EXCERPT = 700
+# Long enough not to cut the sentence that answers the question. Measured: at 420
+# characters the passage on oil analysis lost "in parts per million (PPM) by weight",
+# which sat at roughly character 480, and the copilot then reported that the units were
+# not specified. The loop sees a much shorter form (agent.OBSERVATION_CHARS); this
+# length is what the final compose step reads.
+MAX_EXCERPT = 800
 
 DESCRIPTION = (
-    "Search the maintenance manuals and work instructions for a procedure, a limit, or an "
-    "explanation. Use this for anything a document would say: how to inspect something, what "
-    "a sensor measures, when to raise a ticket, what a priority level means. Returns passages "
-    "with the document, chapter and page they came from."
+    "Search the maintenance manuals and work instructions. Use this whenever the answer is "
+    "something a document says: how to carry out or inspect something, what a term or programme "
+    "means, what a limit or threshold is, what units something is measured in, when to raise a "
+    "ticket, what a priority level means, what a procedure requires. This is the right tool for "
+    "any 'what does X mean', 'what does the manual say', 'how do I' or 'what is the limit' "
+    "question. Returns passages with the document, chapter and page they came from."
 )
 
 

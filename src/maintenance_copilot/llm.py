@@ -64,14 +64,15 @@ class OllamaClient:
             "model": self.settings.gen_model,
             "messages": messages,
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_predict": self.settings.num_predict},
         }
         if tools:
             body["tools"] = tools
-        # shortcut: only qwen3 accepts the `think` flag, and sending it to a model
-        # without a thinking mode is an error. Widen this if another such model is added.
-        if "qwen3" in self.settings.gen_model:
-            body["think"] = False
+        # Deliberately no `think` flag. Measured on qwen3:4b, passing think=false
+        # does not stop the reasoning, it just moves it into `content`, where it
+        # becomes part of the answer. Left alone, Ollama keeps reasoning in a
+        # separate `thinking` field and `content` stays clean, so that is what we
+        # read and the thinking is discarded.
         data = self._http.post("/api/chat", json=body).raise_for_status().json()
         message = data.get("message", {}) or {}
         return ChatReply(text=message.get("content", "") or "", tool_calls=_parse_tool_calls(message), raw=data)

@@ -19,6 +19,7 @@ evidence in hand, not because a keyword matched.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -38,15 +39,20 @@ Rules you must follow:
 - Never state a number, a risk level or a procedure that did not come from a tool result.
 - The only valid source of a risk level or a remaining-life figure is the predict_rul tool.
 - Call one tool at a time. Stop calling tools as soon as you have what you need.
+- Draft a ticket only if the technician explicitly asked for one. "Why is this engine at risk"
+  and "what should I do" are answered with words, not by raising a ticket.
 - When you are ready, answer in plain English in at most eight sentences.
-- End every sentence that uses evidence with its marker, like [1] or [2].
+- Put the citation marker at the END of each sentence that uses evidence, like this:
+  The predicted remaining life is 15.1 cycles [1].
 - If the evidence does not answer the question, say so plainly instead of guessing."""
 
 COMPOSE = """Write the final answer for the technician, using only the numbered evidence below.
 
 Rules:
 - At most eight sentences, plain English, no headings, no bullet points.
-- End every sentence that uses evidence with its marker, like [1].
+- Put the marker at the END of the sentence it supports, like this:
+  The predicted remaining life is 15.1 cycles [1].
+  Never begin a sentence with a marker.
 - Do not state anything the evidence does not support. Do not add a number that is not in the evidence.
 - If the evidence does not answer the question, say exactly that.
 
@@ -118,6 +124,8 @@ class State(TypedDict, total=False):
     evidence: list[dict]
     step: int
     retries: int
+    dupes: int
+    done: list[str]
     pending: dict | None
     schema_error: str | None
     stop_reason: str
@@ -180,8 +188,20 @@ def validate_call(tools: dict[str, Tool], name: str, arguments: Any) -> tuple[di
     return coerced, None
 
 
-def _evidence_block(evidence: list[dict]) -> str:
-    return "\n".join(f"{e['marker']} {e['citation']} - {e['text']}" for e in evidence) or "(nothing)"
+# How much of each piece of evidence goes back into the loop, as opposed to into the
+# final compose call. Prompt processing dominates latency on a CPU: measured on this
+# laptop, feeding full passages back each step grew the prompt past 2,700 tokens and
+# pushed a single answer over five minutes. The loop only needs enough to decide what
+# to do next; compose gets the fuller text.
+OBSERVATION_CHARS = 240
+
+
+def _evidence_block(evidence: list[dict], chars: int | None = None) -> str:
+    if not evidence:
+        return "(nothing)"
+    return "\n".join(
+        f"{e['marker']} {e['citation']} - {e['text'][:chars] if chars else e['text']}" for e in evidence
+    )
 
 
 def template_answer(evidence: list[dict]) -> str:
@@ -226,6 +246,22 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
         call = state["pending"]
         coerced, error = validate_call(by_name, call["name"], call["arguments"])
         if error is None:
+            # A small model will happily call the same tool with the same arguments
+            # until it runs out of steps. Measured on llama3.2:3b, this was the
+            # single largest cost in the loop: five identical query_sensors calls
+            # before it moved on. Refuse the repeat and tell it to move on.
+            signature = f"{call['name']}:{json.dumps(coerced, sort_keys=True, default=str)}"
+            if signature in state.get("done", []):
+                if state.get("dupes", 0) < 1:
+                    return {
+                        "dupes": state.get("dupes", 0) + 1,
+                        "schema_error": (
+                            f"you already called {call['name']} with exactly those arguments and its result is "
+                            "above. Either call a different tool, or write the final answer now."
+                        ),
+                        "pending": None,
+                    }
+                return {"pending": None, "stop_reason": "repeated_tool_call"}
             return {"pending": {**call, "arguments": coerced}, "schema_error": None}
         if state.get("retries", 0) < 1:
             return {"retries": state.get("retries", 0) + 1, "schema_error": error, "pending": None}
@@ -267,17 +303,25 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
         observation = result.summary
         if result.evidence:
             new = [e for e in evidence if e["tool"] == call["name"]][-len(result.evidence):]
-            observation += "\n" + _evidence_block(new)
+            observation += "\n" + _evidence_block(new, OBSERVATION_CHARS)
+        nudge = (
+            " If this answers the question, write the final answer now instead of calling another tool."
+            if result.ok and result.evidence
+            else ""
+        )
         messages = list(state["messages"]) + [
             {"role": "assistant", "content": f"Calling {call['name']} with {call['arguments']}."},
-            {"role": "user", "content": f"Result of {call['name']}:\n{observation}"},
+            {"role": "user", "content": f"Result of {call['name']}:\n{observation}{nudge}"},
         ]
+        signature = f"{call['name']}:{json.dumps(call['arguments'], sort_keys=True, default=str)}"
         return {
             "trace": trace,
             "evidence": evidence,
             "messages": messages,
             "step": state.get("step", 0) + 1,
             "retries": 0,
+            "dupes": 0,
+            "done": [*state.get("done", []), signature],
             "pending": None,
             "schema_error": None,
         }
@@ -307,7 +351,7 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
     def after_validate(state: State) -> str:
         if state.get("pending"):
             return "execute"
-        return "compose" if state.get("stop_reason") == "no_usable_tool" else "plan"
+        return "compose" if state.get("stop_reason") else "plan"
 
     graph = StateGraph(State)
     graph.add_node("plan", plan)
@@ -338,6 +382,8 @@ def ask(question: str, tools: list[Tool], client: LLMClient | None, settings: Se
         "evidence": [],
         "step": 0,
         "retries": 0,
+        "dupes": 0,
+        "done": [],
         "_started": started,
     }
     final = graph.invoke(state, {"recursion_limit": 4 * settings.max_steps + 10})

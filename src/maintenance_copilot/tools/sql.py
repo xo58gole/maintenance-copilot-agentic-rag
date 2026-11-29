@@ -16,11 +16,13 @@ from ..llm import LLMClient
 from . import Evidence, Tool, ToolResult, obj
 
 DESCRIPTION = (
-    "Query the fleet database for facts about sensor readings, engine cycle counts, true "
-    "remaining life, what each sensor measures, and the maintenance history. Use this for "
-    "anything countable or comparable: how many cycles an engine has run, how a sensor has "
-    "changed, which engines are worst, what work has already been done. Ask in plain English; "
-    "the tool writes and runs the SQL and returns the statement it used."
+    "Run a database query about THIS fleet's recorded numbers: how many cycles an engine has "
+    "run, a sensor's recorded values for an engine, which engines are worst, how many engines "
+    "meet a condition, and what maintenance work is already logged. Use it only when the answer "
+    "is a number, a count, a comparison or a list of rows from the fleet's own records. "
+    "Do NOT use it to ask what a procedure, manual, handbook or work instruction says, what a "
+    "term means, or how to do a job - use search_manuals for those. Ask in plain English; the "
+    "tool writes and runs the SQL and returns the statement it used."
 )
 
 FORBIDDEN = {

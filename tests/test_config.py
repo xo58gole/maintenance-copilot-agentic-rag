@@ -5,9 +5,15 @@ from pathlib import Path
 from maintenance_copilot.config import load_settings
 
 
-def test_default_models_match_the_design():
+def test_default_models_match_the_measured_choice():
+    """llama3.2:3b is the default because scripts/compare_models.py measured it faster
+    and more accurate at tool choice on this hardware than qwen3:4b."""
     s = load_settings({})
-    assert (s.gen_model, s.embed_model) == ("qwen3:4b", "nomic-embed-text")
+    assert (s.gen_model, s.embed_model) == ("llama3.2:3b", "nomic-embed-text")
+
+
+def test_generation_is_capped():
+    assert load_settings({}).num_predict > 0
 
 
 def test_env_override_casts_to_the_field_type():

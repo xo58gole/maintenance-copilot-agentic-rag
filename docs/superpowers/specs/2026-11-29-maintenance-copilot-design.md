@@ -99,11 +99,19 @@ deterministic route chosen by keyword rules. Both the retry rate and the fallbac
 reported in the eval, because hiding them would be the dishonest option.
 
 ### Model
-- **Chosen: `qwen3:4b` (~2.6 GB) with thinking disabled**, roughly 8–10 tokens/sec on four
-  cores, so a three-step answer lands in under a minute. Model name is a config value.
-  `llama3.2:3b` stays supported as the no-extra-download fallback.
-- Rejected as default, `llama3.2:3b`: measurably worse at choosing between four tools.
-- Rejected, `qwen2.5:7b-instruct` q4: better answers, 3–5 tokens/sec, too slow to demo.
+- **Originally chosen: `qwen3:4b`. Reversed after measurement; the default is
+  `llama3.2:3b`.** The reasoning behind qwen3 was that a 4B reasoning model picks better
+  among four tools. Measured on this laptop with `scripts/compare_models.py`, the opposite
+  held: `llama3.2:3b` chose the right tool in 4 of 4 cases in 29 seconds total, while
+  `qwen3:4b` managed 2 of 4 in 357 seconds. Its two failures were not wrong choices but no
+  choice at all — it spent the whole token budget reasoning out loud and never emitted a
+  call. A related trap: passing Ollama `think: false` does not disable that reasoning, it
+  moves it from the separate `thinking` field into `content`, where it becomes part of the
+  answer. The client therefore passes no `think` flag and caps generation with
+  `num_predict`.
+- `qwen3:4b` remains supported through `MC_GEN_MODEL` and the comparison is published,
+  because "why not the bigger model" is the obvious interview question.
+- Rejected, `qwen2.5:7b-instruct` q4: slower still on four cores.
 
 ### Retrieval
 - **Chosen: hybrid BM25 + dense, fused with reciprocal rank fusion, vectors stored in

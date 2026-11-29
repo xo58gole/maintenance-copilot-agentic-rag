@@ -184,8 +184,48 @@ def test_two_malformed_calls_fall_back_to_the_keyword_route():
     assert answer.trace[-1].tool == "search_manuals"
 
 
+def test_calling_the_same_tool_with_the_same_arguments_twice_is_refused():
+    """Measured on llama3.2:3b this was the biggest waste in the loop: five identical calls."""
+    fake = FakeLLM(
+        [
+            call("search_manuals", query="borescope"),
+            call("search_manuals", query="borescope"),
+            call("search_manuals", query="borescope"),
+            ChatReply("Borescope the hot section [1]."),
+        ]
+    )
+    answer = ask(QUESTION, tools(), fake, SETTINGS)
+    assert len(answer.trace) == 1
+    assert answer.stop_reason == "repeated_tool_call"
+    assert any(
+        "already called" in m["content"] for sent, _ in fake.calls for m in sent if m["role"] == "user"
+    )
+
+
+def test_the_same_tool_with_different_arguments_is_allowed():
+    calls: list = []
+    fake = FakeLLM(
+        [
+            call("search_manuals", query="borescope"),
+            call("search_manuals", query="oil filter"),
+            ChatReply("Ready."),
+            ChatReply("Borescope the hot section [1]."),
+        ]
+    )
+    answer = ask(QUESTION, tools(calls), fake, SETTINGS)
+    assert len(answer.trace) == 2
+    assert [c[1]["query"] for c in calls] == ["borescope", "oil filter"]
+
+
 def test_the_step_cap_stops_the_loop_and_records_why():
-    fake = FakeLLM([call("search_manuals", query="x")], repeat_last=True)
+    # Distinct arguments, so the duplicate guard does not fire first.
+    fake = FakeLLM(
+        [
+            call("search_manuals", query="a"),
+            call("search_manuals", query="b"),
+            ChatReply("Borescope the hot section [1]."),
+        ]
+    )
     answer = ask(QUESTION, tools(), fake, load_settings({"MC_MAX_STEPS": "2"}))
     assert len(answer.trace) == 2
     assert answer.stop_reason == "step_cap"
