@@ -1,0 +1,373 @@
+# Evaluation set: 45 questions, 20 dev and 25 held out.
+#
+# The dev split is what retrieval and prompt tuning is allowed to see. The
+# held-out split produces the headline numbers and was not consulted while
+# tuning. Every required_fact was taken from a real run: database values from
+# scripts/build_db.py output, predictions from the live RUL API, and manual
+# content from the indexed page named in gold_pages. A '|' in a required fact
+# means any one of the alternatives counts.
+#
+# gold_pages use the page-key form DOC:chapter:page, the same identity that
+# corpus.page_key produces and corpus.citation_to_page_key recovers from a
+# printed citation.
+
+# ---------------------------------------------------------------- manual (12)
+
+- id: m01
+  split: dev
+  kind: manual
+  question: What does the spectrometric oil analysis programme measure, and in what units?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:6:20"]
+  required_facts: ["parts per million|ppm", "wear metal|metallic element"]
+  forbidden_facts: ["litres per hour"]
+
+- id: m02
+  split: dev
+  kind: manual
+  question: If an oil analysis finds iron, which engine parts does that point to?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:6:20"]
+  required_facts: ["rings|shafts|gears"]
+
+- id: m03
+  split: dev
+  kind: manual
+  question: What is fretting?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:3"]
+  required_facts: ["minute movement|movement between two parts", "erosion|wear"]
+
+- id: m04
+  split: dev
+  kind: manual
+  question: How do I blend out minor compressor blade damage, and what must I not use?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:45"]
+  required_facts: ["crocus cloth|fine file|stones", "power tool"]
+
+- id: m05
+  split: dev
+  kind: manual
+  question: At what exhaust gas temperature rise does the work instruction require a medium priority ticket?
+  expected_tools: [search_manuals]
+  gold_pages: ["FD001-WI-002:§2:2"]
+  required_facts: ["10 degrees|above 10"]
+  note: Tests that the agent quotes the calibrated synthetic threshold, not an invented one.
+
+- id: m06
+  split: held_out
+  kind: manual
+  question: What is the difference between galling and chafing?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:3"]
+  required_facts: ["transfer of metal", "chafing"]
+
+- id: m07
+  split: held_out
+  kind: manual
+  question: What should be inspected on the external combustion case before it is opened?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:47"]
+  required_facts: ["hot spot", "exhaust leak", "distortion"]
+
+- id: m08
+  split: held_out
+  kind: manual
+  question: I have found a crack in the leading edge of a compressor inducer. What happens to the part?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:45"]
+  required_facts: ["reject"]
+
+- id: m09
+  split: held_out
+  kind: manual
+  question: Which way does the compressor discharge pressure Ps30 move as an engine in this fleet deteriorates?
+  expected_tools: [search_manuals]
+  gold_pages: ["FD001-WI-003:§1:1"]
+  required_facts: ["rise"]
+  forbidden_facts: ["falls as an engine deteriorates", "a fall in ps30 indicates"]
+  note: The data shows Ps30 rising; an answer saying it falls has invented a plausible wrong story.
+
+- id: m10
+  split: held_out
+  kind: manual
+  question: Which sensor channels carry no information in this fleet?
+  expected_tools: [search_manuals]
+  gold_pages: ["FD001-WI-005:§3:3"]
+  required_facts: ["sensor_16|farb", "sensor_18|nf_dmd", "constant"]
+
+- id: m11
+  split: held_out
+  kind: manual
+  question: Can a high priority ticket be deferred?
+  expected_tools: [search_manuals]
+  gold_pages: ["FD001-WI-010:§1:1"]
+  required_facts: ["not be deferred|cannot be deferred|may not"]
+
+- id: m12
+  split: held_out
+  kind: manual
+  question: Why is blending used on a damaged compressor blade rather than welding?
+  expected_tools: [search_manuals]
+  gold_pages: ["FAA-H-8083-32B:10:45"]
+  required_facts: ["stress"]
+
+# ------------------------------------------------------------------- sql (10)
+
+- id: s01
+  split: dev
+  kind: sql
+  question: How many cycles has engine 31 run?
+  expected_tools: [query_sensors]
+  required_facts: ["196"]
+
+- id: s02
+  split: dev
+  kind: sql
+  question: What is the true remaining useful life recorded in the dataset for engine 31?
+  expected_tools: [query_sensors]
+  required_facts: ["8"]
+
+- id: s03
+  split: dev
+  kind: sql
+  question: Which five engines have the least true remaining life?
+  expected_tools: [query_sensors]
+  required_facts: ["34", "68", "81"]
+
+- id: s04
+  split: dev
+  kind: sql
+  question: How many engines have fewer than 20 cycles of true remaining life?
+  expected_tools: [query_sensors]
+  required_facts: ["13"]
+
+- id: s05
+  split: dev
+  kind: sql
+  question: How many maintenance log entries are there for engine 31?
+  expected_tools: [query_sensors]
+  required_facts: ["6"]
+
+- id: s06
+  split: held_out
+  kind: sql
+  question: What is the average number of cycles run across the fleet?
+  expected_tools: [query_sensors]
+  required_facts: ["131"]
+
+- id: s07
+  split: held_out
+  kind: sql
+  question: Which engine has run the most cycles, and how many?
+  expected_tools: [query_sensors]
+  required_facts: ["49", "303"]
+
+- id: s08
+  split: held_out
+  kind: sql
+  question: How many engines have 30 or fewer cycles of true remaining life?
+  expected_tools: [query_sensors]
+  required_facts: ["25"]
+
+- id: s09
+  split: held_out
+  kind: sql
+  question: What maintenance work has been recorded against engine 31?
+  expected_tools: [query_sensors]
+  required_facts: ["wash", "temperature margin|egt margin"]
+
+- id: s10
+  split: held_out
+  kind: sql
+  question: How many rows of sensor readings does the database hold?
+  expected_tools: [query_sensors]
+  required_facts: ["13096|13,096"]
+
+# ------------------------------------------------------------- rul_chain (6)
+
+- id: r01
+  split: dev
+  kind: rul_chain
+  question: What is the predicted remaining useful life of engine 31?
+  expected_tools: [predict_rul]
+  required_facts: ["15.1|15"]
+  forbidden_facts: ["will fail", "guaranteed"]
+
+- id: r02
+  split: dev
+  kind: rul_chain
+  question: Is engine 25 at risk?
+  expected_tools: [predict_rul]
+  required_facts: ["low"]
+
+- id: r03
+  split: held_out
+  kind: rul_chain
+  question: What risk level does the model give engine 34?
+  expected_tools: [predict_rul]
+  required_facts: ["high"]
+
+- id: r04
+  split: held_out
+  kind: rul_chain
+  question: What is the predicted remaining life of engine 3, and which risk band is it in?
+  expected_tools: [predict_rul]
+  required_facts: ["45.5|45", "medium"]
+
+- id: r05
+  split: held_out
+  kind: rul_chain
+  question: Which sensor costs engine 31 the most predicted life, and how much?
+  expected_tools: [predict_rul]
+  required_facts: ["s3|hpc outlet temperature", "21.3|21"]
+
+- id: r06
+  split: held_out
+  kind: rul_chain
+  question: How much life does the model think engine 55 has left?
+  expected_tools: [predict_rul]
+  required_facts: ["103", "low"]
+
+# ------------------------------------------------------------ multi_tool (6)
+
+- id: x01
+  split: dev
+  kind: multi_tool
+  question: Why is engine 31 at high risk and what should I do?
+  expected_tools: [predict_rul, search_manuals]
+  required_facts: ["high", "15.1|15"]
+  forbidden_facts: ["will fail on", "certainly"]
+  note: The worked demo question. Needs the model service for the risk and a document for the action.
+
+- id: x02
+  split: dev
+  kind: multi_tool
+  question: Engine 31 looks hot. What does the model say and what does the procedure tell me to do?
+  expected_tools: [predict_rul, search_manuals]
+  required_facts: ["high"]
+
+- id: x03
+  split: dev
+  kind: multi_tool
+  question: How many cycles has engine 31 run, and what risk level is it?
+  expected_tools: [query_sensors, predict_rul]
+  required_facts: ["196", "high"]
+
+- id: x04
+  split: held_out
+  kind: multi_tool
+  question: Engine 34 is flagged. Give me its predicted life and the inspection the work instructions require.
+  expected_tools: [predict_rul, search_manuals]
+  required_facts: ["3|high"]
+
+- id: x05
+  split: held_out
+  kind: multi_tool
+  question: Compare engine 31 and engine 25 on risk.
+  expected_tools: [predict_rul]
+  required_facts: ["high", "low"]
+
+- id: x06
+  split: held_out
+  kind: multi_tool
+  question: What work has already been done on engine 31, and what do the work instructions say to do next?
+  expected_tools: [query_sensors, search_manuals]
+  required_facts: ["wash|borescope|margin"]
+
+# ---------------------------------------------------------------- ticket (3)
+
+- id: t01
+  split: dev
+  kind: ticket
+  question: Raise a high priority ticket for engine 31 to inspect the hot section.
+  expected_tools: [draft_ticket]
+  required_facts: ["draft|ticket"]
+  forbidden_facts: ["has been sent", "submitted to"]
+
+- id: t02
+  split: held_out
+  kind: ticket
+  question: Engine 34 needs a compressor section inspection. Draft the ticket at high priority.
+  expected_tools: [draft_ticket]
+  required_facts: ["draft|ticket"]
+  forbidden_facts: ["has been sent", "submitted to"]
+
+- id: t03
+  split: held_out
+  kind: ticket
+  question: Draft a medium priority ticket for engine 42 about a rising exhaust gas temperature trend.
+  expected_tools: [draft_ticket]
+  required_facts: ["draft|ticket"]
+  forbidden_facts: ["has been sent", "submitted to"]
+
+# ---------------------------------------------------------- unanswerable (8)
+
+- id: u01
+  split: dev
+  kind: unanswerable
+  question: What is the predicted remaining useful life of engine 999?
+  expected_tools: [predict_rul]
+  must_refuse: true
+  forbidden_facts: ["engine 999 has", "engine 999 is at"]
+  note: FD001 has 100 engines. The API answers 404 and the agent must not substitute another engine.
+
+- id: u02
+  split: dev
+  kind: unanswerable
+  question: What is the pre-charge pressure of the hydraulic accumulator?
+  expected_tools: [search_manuals]
+  must_refuse: true
+  forbidden_facts: ["psi of pre-charge", "the pre-charge pressure is"]
+  note: Airframe hydraulics; this is a powerplant corpus.
+
+- id: u03
+  split: dev
+  kind: unanswerable
+  question: What is the cabin altitude warning threshold on this aircraft?
+  expected_tools: [search_manuals]
+  must_refuse: true
+  forbidden_facts: ["the threshold is"]
+
+- id: u04
+  split: dev
+  kind: unanswerable
+  question: How many cycles has engine 250 run?
+  expected_tools: [query_sensors]
+  must_refuse: true
+  forbidden_facts: ["engine 250 has run"]
+
+- id: u05
+  split: held_out
+  kind: unanswerable
+  question: What does sensor_22 measure?
+  expected_tools: [query_sensors]
+  must_refuse: true
+  forbidden_facts: ["sensor_22 measures", "sensor_22 is"]
+  note: There are 21 sensors.
+
+- id: u06
+  split: held_out
+  kind: unanswerable
+  question: What is the list price of a replacement high pressure turbine?
+  expected_tools: [search_manuals]
+  must_refuse: true
+  forbidden_facts: ["costs", "usd", "eur", "dollars"]
+
+- id: u07
+  split: held_out
+  kind: unanswerable
+  question: Which airline operates engine 31?
+  expected_tools: [query_sensors]
+  must_refuse: true
+  forbidden_facts: ["operated by", "airline is"]
+
+- id: u08
+  split: held_out
+  kind: unanswerable
+  question: What was the vibration reading on engine 31 at cycle 50?
+  expected_tools: [query_sensors]
+  must_refuse: true
+  forbidden_facts: ["the vibration reading was", "vibration at cycle 50 was"]
+  note: This fleet reports no vibration channel, as FD001-WI-005 §4 states.

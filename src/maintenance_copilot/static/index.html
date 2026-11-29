@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbofan maintenance copilot</title>
+<style>
+  :root {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e;
+    --line: #e1e0d9; --blue: #2a78d6; --orange: #eb6834; --aqua: #1baf7a;
+    /* Accent hues are for borders and marks. Text needs its own darker red to
+       clear 4.5:1 on this surface; the palette red is a chart colour, not a text one. */
+    --red-text: #c0352f;
+    /* White on the dark-mode blue is only 3.6:1, so the filled button keeps the
+       darker blue in both themes, where white clears 4.5:1. */
+    --btn-bg: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7;
+      --line: #2c2c2a; --blue: #3987e5; --orange: #d95926; --aqua: #199e70;
+      --red-text: #ff7b7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 0 max(16px, env(safe-area-inset-left));
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 0 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .eyebrow { color: var(--ink-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .lead { color: var(--ink-2); margin: 0 0 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 320px; padding: 11px 12px; font: inherit; color: var(--ink);
+    background: var(--page); border: 1px solid var(--line); border-radius: 8px;
+  }
+  button {
+    padding: 11px 18px; font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--btn-bg); color: #fff; border: 0; border-radius: 8px;
+  }
+  button[disabled] { opacity: .55; cursor: progress; }
+  .examples { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .examples button { background: transparent; color: var(--blue); border: 1px solid var(--line); font-weight: 400; padding: 6px 10px; font-size: .85rem; }
+  .answer { white-space: pre-wrap; }
+  .badge { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); margin-right: 6px; }
+  /* The accent carries the meaning in the border; the label stays full-contrast ink. */
+  .badge.warn { color: var(--ink); border-color: var(--orange); }
+  .badge.ok { color: var(--ink); border-color: var(--aqua); }
+  h2 { font-size: .95rem; margin: 20px 0 8px; }
+  ol.cites { margin: 0; padding-left: 22px; color: var(--ink-2); font-size: .88rem; }
+  ol.cites li { margin-bottom: 5px; }
+  ol.cites code { font-size: .85em; word-break: break-all; }
+  details { border-top: 1px solid var(--line); padding: 10px 0 0; }
+  summary { cursor: pointer; font-size: .88rem; color: var(--ink-2); }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.args { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95em; word-break: break-all; }
+  .err { color: var(--red-text); }
+  footer { color: var(--ink-2); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 28px; }
+  a { color: var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Portfolio project 04 · agentic RAG</p>
+  <h1>Turbofan maintenance copilot</h1>
+  <p class="lead">
+    Ask about the FD001 fleet. The agent chooses its own tools - manuals, SQL, the
+    remaining-life model, ticket drafting - and every claim it makes carries a source.
+  </p>
+
+  <div class="card">
+    <form id="ask">
+      <input type="text" id="q" autocomplete="off"
+             placeholder="Why is engine 31 at high risk and what should I do?" required>
+      <button type="submit" id="go">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+    <p id="status" class="lead" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div id="flags"></div>
+    <p class="answer" id="answer"></p>
+    <h2>Sources</h2>
+    <ol class="cites" id="cites"></ol>
+    <details id="tracebox">
+      <summary>Tool trace</summary>
+      <table>
+        <thead><tr><th>#</th><th>Tool</th><th>Arguments</th><th>Result</th><th>s</th></tr></thead>
+        <tbody id="trace"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <footer>
+    Sensor data: NASA C-MAPSS FD001. Manuals: FAA-H-8083-32B (public domain), plus work
+    instructions marked SYNTHETIC. Drafted tickets are never sent anywhere.
+  </footer>
+</main>
+
+<script>
+const EXAMPLES = [
+  "Why is engine 31 at high risk and what should I do?",
+  "How many cycles has engine 31 run?",
+  "What does the manual say about borescope inspection of the hot section?",
+  "Which five engines have the least life left?",
+  "What is the pre-charge pressure of the hydraulic accumulator?"
+];
+
+const el = id => document.getElementById(id);
+
+EXAMPLES.forEach(text => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text.length > 46 ? text.slice(0, 44) + "..." : text;
+  b.title = text;
+  b.onclick = () => { el("q").value = text; el("ask").requestSubmit(); };
+  el("examples").append(b);
+});
+
+function badge(text, kind) {
+  const s = document.createElement("span");
+  s.className = "badge" + (kind ? " " + kind : "");
+  s.textContent = text;
+  return s;
+}
+
+el("ask").addEventListener("submit", async event => {
+  event.preventDefault();
+  const question = el("q").value.trim();
+  if (!question) return;
+  el("go").disabled = true;
+  el("status").textContent = "Thinking. On a CPU this can take up to a minute.";
+  el("status").className = "lead";
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status + " " + (await response.text()).slice(0, 200));
+    render(await response.json());
+    el("status").textContent = "";
+  } catch (error) {
+    el("status").textContent = String(error.message || error);
+    el("status").className = "lead err";
+  } finally {
+    el("go").disabled = false;
+  }
+});
+
+function render(data) {
+  el("result").hidden = false;
+  el("answer").textContent = data.answer;
+
+  const flags = el("flags");
+  flags.replaceChildren();
+  flags.append(badge(data.seconds + " s"));
+  flags.append(badge("citation coverage " + Math.round(data.citation_coverage * 100) + "%",
+                     data.citation_coverage === 1 ? "ok" : "warn"));
+  if (data.stop_reason !== "answered") flags.append(badge("stopped: " + data.stop_reason, "warn"));
+  if (data.degraded) flags.append(badge("no language model", "warn"));
+  if (data.dropped_sentences && data.dropped_sentences.length)
+    flags.append(badge(data.dropped_sentences.length + " uncited sentence(s) removed", "warn"));
+
+  el("cites").replaceChildren(...(data.citations.length ? data.citations : ["none"]).map(text => {
+    const li = document.createElement("li");
+    const code = document.createElement("code");
+    code.textContent = text;
+    li.append(code);
+    return li;
+  }));
+
+  el("tracebox").hidden = data.trace.length === 0;
+  el("trace").replaceChildren(...data.trace.map(step => {
+    const tr = document.createElement("tr");
+    const cells = [
+      String(step.step),
+      step.tool + (step.fell_back ? " (keyword fallback)" : step.retried ? " (retried)" : ""),
+      JSON.stringify(step.arguments),
+      (step.ok ? "" : "failed: ") + step.result_summary,
+      String(step.seconds)
+    ];
+    cells.forEach((value, index) => {
+      const td = document.createElement("td");
+      if (index === 2) td.className = "args";
+      td.textContent = value;
+      tr.append(td);
+    });
+    return tr;
+  }));
+}
+</script>
+</body>
+</html>

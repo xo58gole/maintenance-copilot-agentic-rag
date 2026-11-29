@@ -3,7 +3,15 @@ from __future__ import annotations
 import pytest
 
 from maintenance_copilot.config import settings
-from maintenance_copilot.corpus import Chunk, chunk_page, citation, is_extractable, load_chunks, page_key
+from maintenance_copilot.corpus import (
+    Chunk,
+    chunk_page,
+    citation,
+    citation_to_page_key,
+    is_extractable,
+    load_chunks,
+    page_key,
+)
 
 
 def make(**kw) -> Chunk:
@@ -48,6 +56,20 @@ def test_synthetic_citation_is_flagged():
 
 def test_page_key_is_stable_across_rechunking():
     assert page_key(make(chunk_id="a:0")) == page_key(make(chunk_id="a:7"))
+
+
+def test_a_citation_round_trips_back_to_its_page_key():
+    for chunk in [make(), make(doc_id="FD001-WI-004", chapter="§2", page=2, synthetic=True)]:
+        assert citation_to_page_key(citation(chunk)) == page_key(chunk)
+
+
+def test_an_answers_citation_marker_does_not_break_the_round_trip():
+    assert citation_to_page_key("[3] FAA-H-8083-32B, Ch. 10, p. 14") == "FAA-H-8083-32B:10:14"
+
+
+def test_a_non_document_citation_has_no_page_key():
+    assert citation_to_page_key("SQL: select 1") is None
+    assert citation_to_page_key("RUL API (live API): GET /sample/31 then POST /predict") is None
 
 
 # --- chunking ---------------------------------------------------------------
@@ -99,6 +121,13 @@ def test_faa_chunks_are_never_flagged_synthetic(chunks):
     faa = [c for c in chunks if c.doc_id.startswith("FAA")]
     assert faa, "the FAA handbook is missing from the index"
     assert all(not c.synthetic for c in faa)
+
+
+@built
+def test_every_chunk_in_the_index_round_trips_through_its_citation(chunks):
+    """The retrieval metric reads page identity back out of printed citations."""
+    broken = [c.chunk_id for c in chunks if citation_to_page_key(citation(c)) != page_key(c)]
+    assert broken == []
 
 
 @built

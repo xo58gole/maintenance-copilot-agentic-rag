@@ -47,6 +47,22 @@ def page_key(chunk: Chunk) -> str:
     return f"{chunk.doc_id}:{chunk.chapter}:{chunk.page}"
 
 
+def citation_to_page_key(text: str) -> str | None:
+    """Invert :func:`citation`, so retrieval can be scored from a printed answer.
+
+    The evaluation only ever sees the citation strings an answer carries, so this
+    is the bridge back to page identity. ``test_corpus`` round-trips every chunk
+    in the index through citation and back to guarantee the two stay in step.
+    """
+    text = (text or "").strip()
+    text = re.sub(r"^\[\d+\]\s*", "", text)  # drop the answer's own marker
+    if found := re.match(r"\[SYNTHETIC\]\s+(\S+)\s+§(\d+)", text):
+        return f"{found.group(1)}:§{found.group(2)}:{found.group(2)}"
+    if found := re.match(r"(\S+),\s*Ch\.\s*(\S+?),\s*p\.\s*(\d+)", text):
+        return f"{found.group(1)}:{found.group(2)}:{found.group(3)}"
+    return None
+
+
 def is_extractable(page_text: str) -> bool:
     """False for pages that came out of the PDF as noise rather than prose.
 

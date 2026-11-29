@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # The engines the evaluation and the demo refer to. Engine 31 is the worked
 # example in project 03's own README, so it is the one the showcase uses.
-DEFAULT_ENGINES = [3, 8, 14, 16, 18, 24, 31, 34, 42, 49, 55, 67, 76, 82, 91, 100]
+DEFAULT_ENGINES = [3, 8, 14, 16, 18, 24, 25, 31, 34, 42, 49, 55, 67, 68, 76, 82, 91, 100]
 
 
 def main() -> int:
