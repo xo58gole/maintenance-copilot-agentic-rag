@@ -1,0 +1,13 @@
+# Tested with Python 3.11.9 on Windows. Python 3.10+ should work.
+langgraph>=0.2            # agent state graph
+duckdb>=1.0               # sensor readings, maintenance log, tickets, and the vectors
+rank_bm25>=0.2            # sparse half of hybrid retrieval (pure Python, no torch)
+pypdf>=4.2                # FAA handbook text extraction
+pyyaml>=6.0               # evaluation question set
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+httpx>=0.27               # the only HTTP client: Ollama and project 03's API
+pandas>=2.1
+numpy>=1.26
+pyarrow>=15.0             # committed embeddings parquet

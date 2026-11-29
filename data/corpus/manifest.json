@@ -1,0 +1,31 @@
+{
+  "doc_id": "FAA-H-8083-32B",
+  "doc_title": "FAA Aviation Maintenance Technician Handbook - Powerplant (2023)",
+  "source_base_url": "https://www.faa.gov/sites/faa.gov/files/",
+  "chapters": {
+    "1": {
+      "file": "03_amtp_ch1.pdf",
+      "covers": "Aircraft engines, including turbine engine theory and construction",
+      "sha256": "2feea07de5e5658386f74c8b284640b8c6115712eed664028c78fe3623a99314",
+      "bytes": 40717329
+    },
+    "6": {
+      "file": "08_amtp_ch6.pdf",
+      "covers": "Lubrication and cooling systems",
+      "sha256": "75f275d7ce07032eb3cd154c4406d71140b2d0ffc82b52319cfac05f4a96e8de",
+      "bytes": 19072507
+    },
+    "8": {
+      "file": "10_amtp_ch8.pdf",
+      "covers": "Engine removal and replacement",
+      "sha256": "a05ba396f07e45e874363042eacb35516b8d835dde3b7675e9454ac6cad85ce1",
+      "bytes": 10212432
+    },
+    "10": {
+      "file": "12_amtp_ch10_0.pdf",
+      "covers": "Engine maintenance, inspection and operation",
+      "sha256": "55964e589d96f657812938d932280d0502d9055c387ea07707cbc9777d3cfec8",
+      "bytes": 14227775
+    }
+  }
+}

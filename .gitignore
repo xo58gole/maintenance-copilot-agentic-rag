@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Downloaded inputs: fetched by scripts, never committed.
+data/raw/
+data/manuals_pdf/
+
+# Built artefacts. The chunk index, the embeddings and the API fixtures ARE
+# committed (see data/corpus and data/fixtures) so a clone runs without Ollama
+# or project 03; the database is rebuilt from them.
+*.duckdb
+*.duckdb.wal
+
+# Drafted tickets and evaluation caches.
+out/
+eval/.cache/
+
+.pytest_cache/
