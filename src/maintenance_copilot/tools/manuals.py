@@ -33,6 +33,7 @@ def make_tool(retriever: Retriever, client: LLMClient | None = None) -> Tool:
             return ToolResult(
                 ok=True,
                 summary=f"No passage in the manuals matched {query!r}. The manuals do not appear to cover this.",
+                declined=True,
                 detail={"query": query, "hits": 0, "dense": retriever.dense_available and client is not None},
             )
         evidence = [Evidence(citation=h.citation, text=h.chunk.text[:MAX_EXCERPT]) for h in hits]

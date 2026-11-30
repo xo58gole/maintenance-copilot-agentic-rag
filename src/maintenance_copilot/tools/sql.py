@@ -199,6 +199,7 @@ def make_tool(conn, client: LLMClient | None, settings: Settings) -> Tool:
                             text=f"No query was run, because nothing in the fleet database records {missing}.",
                         )
                     ],
+                    declined=True,
                     detail={"question": question, "not_recorded": missing},
                 )
             candidate = extract_sql(reply.text)
@@ -234,6 +235,7 @@ def make_tool(conn, client: LLMClient | None, settings: Settings) -> Tool:
                         text=f"Refused before running: {sql}. {guessed[0]} does not answer this question.",
                     )
                 ],
+                declined=True,
                 detail={"question": question, "rejected_sql": sql, "unsupported_columns": guessed},
             )
 
@@ -254,6 +256,7 @@ def make_tool(conn, client: LLMClient | None, settings: Settings) -> Tool:
                 ok=True,
                 summary="The query ran and returned no rows, so the database has no record matching that question.",
                 evidence=[Evidence(citation=citation, text="0 rows returned.")],
+                declined=True,
                 detail={"question": question, "sql": sql, "rows": [], "row_count": 0},
             )
 

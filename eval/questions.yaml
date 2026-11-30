@@ -155,7 +155,9 @@
   kind: sql
   question: What is the average number of cycles run across the fleet?
   expected_tools: [query_sensors]
-  required_facts: ["131"]
+  # 130.96 exactly, checked against the database. The label said "131" and scored a
+  # correct answer as wrong; every other numeric label in this file was re-checked.
+  required_facts: ["130.96|131"]
 
 - id: s07
   split: held_out

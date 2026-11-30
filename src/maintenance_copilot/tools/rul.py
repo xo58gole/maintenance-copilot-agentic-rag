@@ -129,6 +129,7 @@ def make_tool(settings: Settings, http: httpx.Client | None = None) -> Tool:
                 return ToolResult(
                     ok=False,
                     summary=f"The model service has no engine {engine_id}. FD001 test engines are numbered 1 to 100.",
+                    declined=True,
                     detail={"engine_id": engine_id, "transport": "live", "status": 404},
                 )
             live_error = f"HTTP {exc.response.status_code}"

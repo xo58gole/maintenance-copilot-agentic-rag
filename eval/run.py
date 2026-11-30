@@ -39,34 +39,14 @@ CACHE = ROOT / "eval" / ".cache"
 RESULTS_JSON = ROOT / "eval" / "results.json"
 RESULTS_MD = ROOT / "eval" / "results.md"
 
-# A refusal is an answer that declines rather than invents. The first group is the
-# phrases this system produces itself, from the citation enforcer and the tools. The
-# second group was added after the first held-out run: the list had assumed a refusal
-# always arrives in one of the canned phrasings, but the model also declines in its own
-# prose, and "The sensor_22 is not listed in the sensors table, so we cannot determine
-# what it measures" was scored as an invented answer. Each of these was checked against
-# all 25 answers of that run: they flip that one question and no answerable one, so they
-# do not manufacture false refusals.
-REFUSAL_MARKERS = (
-    "could not ground",
-    "do not appear to cover",
-    "does not appear to cover",
-    "no record matching",
-    "returned no rows",
-    "will not estimate",
-    "no remaining-life prediction is available",
-    "no engine",
-    "not available",
-    "cannot answer",
-    "do not have",
-    "does not cover",
-    "not listed",
-    "cannot determine",
-    "unable to determine",
-    "does not provide any information",
-    "no such",
-    "does not exist",
-)
+# A refusal is no longer guessed from the answer's wording. Three versions of a keyword
+# list all failed on the same 25 questions: one scored the correct decline "sensor_22 is
+# not listed in the sensors table" as an invention, one scored irrelevant handbook prose
+# about airline cruising speeds as a decline, and the widened list then missed every
+# decline the model phrased in words it had not seen. agent.Answer.refused is the system
+# reporting what it did: the composer signalled that the evidence does not answer the
+# question, or every piece of evidence came from a tool that found nothing, or the
+# citation enforcer stripped the answer to nothing.
 
 
 def normalise(text: str) -> str:
@@ -105,7 +85,7 @@ def score_one(question: Question, answer: Answer) -> dict:
 
     facts = [fact_present(f, answer.text) for f in question.required_facts]
     forbidden = [f for f in question.forbidden_facts if fact_present(f, answer.text)]
-    refused = any(marker in normalise(answer.text) for marker in REFUSAL_MARKERS)
+    refused = answer.refused
 
     return {
         "id": question.id,

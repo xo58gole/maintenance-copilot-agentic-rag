@@ -25,6 +25,13 @@ class ToolResult:
     summary: str
     evidence: list[Evidence] = field(default_factory=list)
     detail: dict = field(default_factory=dict)
+    # True when the tool ran correctly and the honest result is "there is nothing here":
+    # no matching rows, no passage on the subject, no prediction for that engine, no such
+    # column. Distinct from ok=False, which means the tool itself failed. Whether the
+    # copilot refuses when it should is a headline number, and reading it off the
+    # answer's wording never worked - a keyword list cannot track a model's free prose.
+    # This is the system reporting what it actually did.
+    declined: bool = False
 
     @property
     def citations(self) -> list[str]:

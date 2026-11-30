@@ -52,12 +52,31 @@ Rules:
   The predicted remaining life is 15.1 cycles [1].
   Never begin a sentence with a marker.
 - Do not state anything the evidence does not support. Do not add a number that is not in the evidence.
-- If the evidence does not answer the question, say exactly that.
+- If the evidence does not answer the question, do not answer it from general knowledge and do
+  not answer a nearby question instead. Reply with exactly "{no_answer} " and what is
+  missing, on one line, and nothing else.
 
 Question: {question}
 
 Evidence:
 {evidence}"""
+
+# Whether the copilot declines when it should is a headline number, and three attempts at
+# reading it off the answer's wording all failed: a keyword list scored a correct decline
+# as an invention, then scored irrelevant handbook prose as a decline, and then missed
+# every decline the model phrased in new words. So the model is asked to say it in one
+# fixed form, and the agent converts that into the canonical refusal. A refusal is now
+# something the system reports, not something a regex guesses.
+NO_ANSWER = "NO ANSWER IN EVIDENCE:"
+
+REFUSAL = "I could not answer that from the sources I can reach: {missing}."
+
+
+def no_answer(draft: str) -> str | None:
+    """What the model says is missing, when it signals the evidence does not answer."""
+    if found := re.search(rf"{re.escape(NO_ANSWER)}\s*(.*)", draft or "", re.IGNORECASE):
+        return (found.group(1).strip().splitlines() or [""])[0].strip(" .")[:120] or "nothing in the sources covers it"
+    return None
 
 # A model that answers correctly but forgets the markers has not failed to find an
 # answer, and refusing there is worse than the ungrounded answer the check exists to
@@ -109,6 +128,7 @@ class Answer:
     degraded: bool = False
     stop_reason: str = "answered"
     citation_coverage: float = 1.0
+    refused: bool = False
     dropped_sentences: list[str] = field(default_factory=list)
     seconds: float = 0.0
 
@@ -124,6 +144,7 @@ class Answer:
             "degraded": self.degraded,
             "stop_reason": self.stop_reason,
             "citation_coverage": round(self.citation_coverage, 4),
+            "refused": self.refused,
             "dropped_sentences": self.dropped_sentences,
             "seconds": round(self.seconds, 2),
         }
@@ -143,6 +164,7 @@ class State(TypedDict, total=False):
     stop_reason: str
     answer: str
     coverage: float
+    refused: bool
     dropped: list[str]
     # Declared because LangGraph keeps only the keys its state schema names.
     _started: float
@@ -318,7 +340,7 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
         for item in result.evidence:
             evidence.append(
                 {"marker": f"[{len(evidence) + 1}]", "citation": item.citation, "text": item.text,
-                 "tool": call["name"]}
+                 "tool": call["name"], "declined": result.declined}
             )
 
         trace = list(state.get("trace", []))
@@ -364,11 +386,18 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
     def compose(state: State) -> dict:
         evidence = state.get("evidence", [])
         allowed = [f"{e['marker']} {e['citation']}" for e in evidence]
+        # Every piece of evidence the answer could cite came from a tool reporting that
+        # there is nothing there. Whatever the model writes next, this is a refusal.
+        all_declined = bool(evidence) and all(e.get("declined") for e in evidence)
+
         if client is None:
             checked = enforce(template_answer(evidence), allowed)
-            return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped}
+            return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped,
+                    "refused": all_declined or not evidence}
 
-        prompt = COMPOSE.format(question=state["question"], evidence=_evidence_block(evidence))
+        prompt = COMPOSE.format(
+            question=state["question"], evidence=_evidence_block(evidence), no_answer=NO_ANSWER
+        )
         trace = list(state.get("trace", []))
         draft = ""
         for attempt in range(2):
@@ -378,6 +407,17 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
             started = time.monotonic()
             reply = client.chat(messages)
             draft = reply.text or draft or state.get("answer") or ""
+            # Checked before enforcement: a refusal carries no citation marker by nature,
+            # so running it through the enforcer would look like an uncited answer and
+            # trigger the retry below.
+            if missing := no_answer(draft):
+                return {
+                    "answer": REFUSAL.format(missing=missing),
+                    "coverage": 1.0,
+                    "dropped": [],
+                    "trace": trace,
+                    "refused": True,
+                }
             checked = enforce(draft, allowed)
             if checked.coverage or not evidence:
                 break
@@ -392,7 +432,14 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
                         seconds=round(time.monotonic() - started, 3),
                     )
                 )
-        return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped, "trace": trace}
+        return {
+            "answer": checked.text,
+            "coverage": checked.coverage,
+            "dropped": checked.dropped,
+            "trace": trace,
+            # The enforcer having stripped every factual sentence is itself a refusal.
+            "refused": all_declined or not checked.coverage,
+        }
 
     def after_plan(state: State) -> str:
         return "compose" if state.get("pending") is None else "validate"
@@ -443,6 +490,7 @@ def ask(question: str, tools: list[Tool], client: LLMClient | None, settings: Se
         degraded=False,
         stop_reason=final.get("stop_reason") or "answered",
         citation_coverage=final.get("coverage", 1.0),
+        refused=final.get("refused", False),
         dropped_sentences=final.get("dropped", []),
         seconds=time.monotonic() - started,
     )
@@ -459,13 +507,14 @@ def _degraded(question: str, tools: list[Tool], settings: Settings, started: flo
             degraded=True,
             stop_reason="no_usable_tool",
             citation_coverage=0.0,
+            refused=True,
             seconds=time.monotonic() - started,
         )
 
     tool_started = time.monotonic()
     result = by_name[name].run(**arguments)
     evidence = [
-        {"marker": f"[{i}]", "citation": e.citation, "text": e.text, "tool": name}
+        {"marker": f"[{i}]", "citation": e.citation, "text": e.text, "tool": name, "declined": result.declined}
         for i, e in enumerate(result.evidence, start=1)
     ]
     trace = [
@@ -482,6 +531,7 @@ def _degraded(question: str, tools: list[Tool], settings: Settings, started: flo
         degraded=True,
         stop_reason="answered",
         citation_coverage=checked.coverage,
+        refused=result.declined or not checked.coverage,
         dropped_sentences=checked.dropped,
         seconds=time.monotonic() - started,
     )

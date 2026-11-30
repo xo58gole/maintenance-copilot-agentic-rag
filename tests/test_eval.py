@@ -14,13 +14,14 @@ def q(**kw) -> Question:
     return Question(**(base | kw))
 
 
-def answer(text="", tools=(), citations=(), coverage=1.0) -> Answer:
+def answer(text="", tools=(), citations=(), coverage=1.0, refused=False) -> Answer:
     return Answer(
         text=text,
         citations=list(citations),
         trace=[TraceStep(step=i, tool=t, arguments={}, result_summary="ok", ok=True)
                for i, t in enumerate(tools, start=1)],
         citation_coverage=coverage,
+        refused=refused,
     )
 
 
@@ -99,7 +100,7 @@ def test_a_forbidden_statement_is_counted():
 def test_a_refusal_question_is_scored_on_refusing():
     row = score_one(
         q(kind="unanswerable", must_refuse=True, expected_tools=[]),
-        answer(text="I could not ground an answer in the available sources."),
+        answer(text="I could not ground an answer in the available sources.", refused=True),
     )
     assert row["refusal_ok"] is True
 
@@ -113,8 +114,17 @@ def test_an_invented_answer_to_an_unanswerable_question_fails():
 
 
 def test_a_false_refusal_on_an_answerable_question_is_counted():
-    rows = [score_one(q(), answer(text="The manuals do not appear to cover this."))]
+    rows = [score_one(q(), answer(text="The manuals do not appear to cover this.", refused=True))]
     assert summarise(rows)["overall"]["false_refusals"] == 1
+
+
+def test_refusal_wording_alone_no_longer_counts_as_a_refusal():
+    """Three keyword lists misjudged these; the agent's own signal decides now."""
+    row = score_one(
+        q(kind="unanswerable", must_refuse=True, expected_tools=[]),
+        answer(text="The sensor is not listed in the sensors table.", refused=False),
+    )
+    assert row["refusal_ok"] is False
 
 
 def test_ordered_unique_keeps_first_occurrence():

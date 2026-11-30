@@ -349,3 +349,51 @@ def test_without_a_model_an_unroutable_question_says_so():
 def test_template_answer_cites_every_sentence():
     text = template_answer([{"marker": "[1]", "citation": "c", "text": "The pressure fell."}])
     assert text == "The pressure fell [1]."
+
+
+# --- refusal is reported by the system, not read off the wording -------------
+
+def test_the_composer_can_say_the_evidence_does_not_answer_the_question():
+    fake = FakeLLM(
+        [
+            call("query_sensors", question="vibration on engine 31"),
+            ChatReply("Ready."),
+            ChatReply("NO ANSWER IN EVIDENCE: no vibration channel is recorded"),
+        ]
+    )
+    answer = ask("What was the vibration reading on engine 31?", tools(), fake, SETTINGS)
+    assert answer.refused is True
+    assert "could not answer that" in answer.text and "no vibration channel" in answer.text
+    assert answer.citation_coverage == 1.0, "a refusal asserts nothing, so nothing is uncited"
+    assert not fake.script, "a refusal must not be sent back for citation markers"
+
+
+def test_an_answer_whose_every_source_found_nothing_is_a_refusal():
+    empty = [
+        stub(
+            "query_sensors",
+            obj({"question": {"type": "string"}}, ["question"]),
+            ToolResult(True, "no rows", [Evidence("SQL: select 1", "0 rows returned.")], declined=True),
+        )
+    ]
+    fake = FakeLLM([call("query_sensors", question="x"), ChatReply("Ready."), ChatReply("Nothing was found [1].")])
+    assert ask("How many cycles has engine 250 run?", empty, fake, SETTINGS).refused is True
+
+
+def test_a_grounded_answer_is_not_a_refusal():
+    fake = FakeLLM([call("predict_rul", engine_id=31), ChatReply("Ready."), ChatReply("Risk is high [1].")])
+    answer = ask(QUESTION, tools(), fake, SETTINGS)
+    assert answer.refused is False and answer.to_dict()["refused"] is False
+
+
+def test_an_ungrounded_answer_counts_as_a_refusal():
+    fake = FakeLLM(
+        [
+            call("predict_rul", engine_id=31),
+            ChatReply("Ready."),
+            ChatReply("Engine 31 will fail on Tuesday."),
+            ChatReply("It will fail on Tuesday."),
+        ]
+    )
+    answer = ask(QUESTION, tools(), fake, SETTINGS)
+    assert answer.refused is True and "could not ground" in answer.text.lower()
