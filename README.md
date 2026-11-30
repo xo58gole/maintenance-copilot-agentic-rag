@@ -2,7 +2,7 @@
 
 **A technician asks a question in plain English. An agent decides which of four tools to use, then answers with a citation on every claim — running entirely on a CPU-only laptop with no paid API.**
 
-[Live demo](https://xo58gole.github.io/turbofan-maintenance-copilot/) · [EU AI Act note](docs/eu-ai-act.md) · [Design](docs/superpowers/specs/2026-11-29-maintenance-copilot-design.md) · [Run it yourself](#run-it-yourself)
+[Live demo](https://xo58gole.github.io/maintenance-copilot-agentic-rag/) · [EU AI Act note](docs/eu-ai-act.md) · [Design](docs/superpowers/specs/2026-11-29-maintenance-copilot-design.md) · [Run it yourself](#run-it-yourself)
 
 ![Python](https://img.shields.io/badge/Python-3.11-2a78d6) ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1baf7a) ![Ollama](https://img.shields.io/badge/Ollama-llama3.2%3A3b-eb6834) ![DuckDB](https://img.shields.io/badge/DuckDB-fleet%20%2B%20vectors-eda100) ![FastAPI](https://img.shields.io/badge/FastAPI-%2Fask-e87ba4) ![Tests](https://img.shields.io/badge/tests-210%20passing-008300)
 
@@ -119,14 +119,14 @@ Two further caveats. Citation coverage counts a refusal as fully grounded, since
 ## Run it yourself
 
 ```powershell
-git clone https://github.com/xo58gole/turbofan-maintenance-copilot.git
-cd turbofan-maintenance-copilot
+git clone https://github.com/xo58gole/maintenance-copilot-agentic-rag.git
+cd maintenance-copilot-agentic-rag
 .\run.ps1
 ```
 
 ```bash
-git clone https://github.com/xo58gole/turbofan-maintenance-copilot.git
-cd turbofan-maintenance-copilot
+git clone https://github.com/xo58gole/maintenance-copilot-agentic-rag.git
+cd maintenance-copilot-agentic-rag
 ./run.sh
 ```
 

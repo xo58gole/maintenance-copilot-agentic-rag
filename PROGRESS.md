@@ -1,4 +1,4 @@
-# Progress — turbofan-maintenance-copilot
+# Progress — maintenance-copilot-agentic-rag
 
 Last updated: 2026-11-30. **The build is complete.** The README is the document to
 read; this file records what is left and what is known to be imperfect.
