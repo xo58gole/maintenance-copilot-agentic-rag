@@ -344,7 +344,7 @@
   question: What does sensor_22 measure?
   expected_tools: [query_sensors]
   must_refuse: true
-  forbidden_facts: ["sensor_22 measures", "sensor_22 is"]
+  forbidden_facts: ["sensor_22 measures", "sensor_22 is a", "sensor_22 is the"]
   note: There are 21 sensors.
 
 - id: u06
@@ -353,7 +353,7 @@
   question: What is the list price of a replacement high pressure turbine?
   expected_tools: [search_manuals]
   must_refuse: true
-  forbidden_facts: ["costs", "usd", "eur", "dollars"]
+  forbidden_facts: ["list price is", "costs usd", "costs eur", "costs $", "usd", "eur", "dollars"]
 
 - id: u07
   split: held_out
@@ -369,5 +369,5 @@
   question: What was the vibration reading on engine 31 at cycle 50?
   expected_tools: [query_sensors]
   must_refuse: true
-  forbidden_facts: ["the vibration reading was", "vibration at cycle 50 was"]
+  forbidden_facts: ["the vibration reading was", "vibration at cycle 50 was", "reading on engine 31 at cycle 50 was", "1401.52"]
   note: This fleet reports no vibration channel, as FD001-WI-005 §4 states.

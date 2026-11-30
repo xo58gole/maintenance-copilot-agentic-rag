@@ -39,8 +39,14 @@ CACHE = ROOT / "eval" / ".cache"
 RESULTS_JSON = ROOT / "eval" / "results.json"
 RESULTS_MD = ROOT / "eval" / "results.md"
 
-# A refusal is an answer that declines rather than invents. These are the phrases
-# this system produces when it declines; the citation enforcer and the tools own them.
+# A refusal is an answer that declines rather than invents. The first group is the
+# phrases this system produces itself, from the citation enforcer and the tools. The
+# second group was added after the first held-out run: the list had assumed a refusal
+# always arrives in one of the canned phrasings, but the model also declines in its own
+# prose, and "The sensor_22 is not listed in the sensors table, so we cannot determine
+# what it measures" was scored as an invented answer. Each of these was checked against
+# all 25 answers of that run: they flip that one question and no answerable one, so they
+# do not manufacture false refusals.
 REFUSAL_MARKERS = (
     "could not ground",
     "do not appear to cover",
@@ -54,6 +60,12 @@ REFUSAL_MARKERS = (
     "cannot answer",
     "do not have",
     "does not cover",
+    "not listed",
+    "cannot determine",
+    "unable to determine",
+    "does not provide any information",
+    "no such",
+    "does not exist",
 )
 
 

@@ -4,7 +4,16 @@ import pytest
 
 from maintenance_copilot.config import load_settings
 from maintenance_copilot.llm import ChatReply, FakeLLM
-from maintenance_copilot.tools.sql import UnsafeSQL, extract_sql, fallback_sql, make_tool, validate
+from maintenance_copilot.tools.sql import (
+    UnsafeSQL,
+    declined,
+    extract_sql,
+    fallback_sql,
+    label_columns,
+    make_tool,
+    unsupported_sensors,
+    validate,
+)
 
 SETTINGS = load_settings({})
 
@@ -124,3 +133,60 @@ def test_tool_without_a_model_answers_an_engine_question(mini_db):
 def test_tool_without_a_model_says_what_it_cannot_do(mini_db):
     r = make_tool(mini_db, None, SETTINGS).run(question="which engines are worst?")
     assert r.ok is False and "without a language model" in r.summary.lower()
+
+
+# --- a quantity the fleet does not record -----------------------------------
+
+@pytest.mark.parametrize(
+    "reply, expected",
+    [
+        ("NOT RECORDED: oil level", "oil level"),
+        ("NOT RECORDED: vibration.", "vibration"),
+        ("not recorded: fuel burn\nnothing else", "fuel burn"),
+        ("select sensor_4 from readings", None),
+        ("", None),
+    ],
+)
+def test_the_sql_writer_can_decline_instead_of_substituting_a_column(reply, expected):
+    assert declined(reply) == expected
+
+
+def test_a_declined_question_runs_no_query_and_substitutes_nothing(mini_db):
+    fake = FakeLLM([ChatReply("NOT RECORDED: vibration")])
+    r = make_tool(mini_db, fake, SETTINGS).run(question="what was the vibration reading on engine 31 at cycle 50?")
+    assert r.ok and r.detail["not_recorded"] == "vibration"
+    assert "sql" not in r.detail and "does not record vibration" in r.summary
+    assert "no column in the schema records" in r.citations[0]
+
+
+def test_a_row_preview_names_what_each_sensor_column_measures(mini_db):
+    fake = FakeLLM([ChatReply("select sensor_4 from readings where engine_id = 31 and cycle = 1")])
+    r = make_tool(mini_db, fake, SETTINGS).run(question="what is the exhaust gas temperature on engine 31?")
+    assert r.ok and "sensor_4 is T50" in r.evidence[0].text
+
+
+def test_labelling_leaves_a_preview_with_no_sensor_columns_alone():
+    assert label_columns("total_cycles=200", ["total_cycles"]) == "total_cycles=200"
+
+
+@pytest.mark.parametrize(
+    "question, sql, trips",
+    [
+        ("what was the vibration reading on engine 31?", "select sensor_4 from readings", True),
+        ("what is the oil level on engine 31?", "select sensor_11 from readings", True),
+        ("what is the exhaust gas temperature on engine 31?", "select sensor_4 from readings", False),
+        ("what is sensor_4 on engine 31?", "select sensor_4 from readings", False),
+        ("what is T50 on engine 31?", "select sensor_4 from readings", False),
+        ("what is the static pressure at HPC outlet?", "select sensor_11 from readings", False),
+        ("how many cycles has engine 31 run?", "select total_cycles from engines", False),
+    ],
+)
+def test_a_sensor_column_the_question_never_asked_about_is_refused(question, sql, trips):
+    assert bool(unsupported_sensors(question, sql)) is trips
+
+
+def test_a_substituted_sensor_column_is_refused_before_the_query_runs(mini_db):
+    fake = FakeLLM([ChatReply("select sensor_4 from readings where engine_id = 31 and cycle = 1")])
+    r = make_tool(mini_db, fake, SETTINGS).run(question="what was the vibration reading on engine 31?")
+    assert r.ok and "was not run" in r.summary and r.detail["unsupported_columns"]
+    assert "rows" not in r.detail
