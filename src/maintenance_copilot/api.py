@@ -121,7 +121,9 @@ def build_app(
     def health() -> dict:
         rul_api = False
         try:
-            httpx.get(f"{settings.rul_api_url.rstrip('/')}/health", timeout=1.0).raise_for_status()
+            # 5s, not 1s: project 03's API answers its own health check in ~2s from
+            # cold, and a short timeout reported a working API as unreachable.
+            httpx.get(f"{settings.rul_api_url.rstrip('/')}/health", timeout=5.0).raise_for_status()
             rul_api = True
         except Exception:
             rul_api = False

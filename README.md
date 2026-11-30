@@ -28,6 +28,14 @@ A question goes to a LangGraph agent that chooses among four tools, one call at 
 
 Every factual sentence carries a marker naming a manual page, the SQL that ran, or the API call. A factual sentence with no usable citation is removed before you see it, and the removal is visible.
 
+![The chat page answering a question live](docs/img/chat-in-use.png)
+
+That is one real answer on a CPU-only laptop, not a mock-up. The badges are the system
+reporting on itself: how long it took, the citation coverage it reached, why the agent
+stopped, and how many sentences were dropped for want of a source. The cited figure —
+196 cycles — is identical on every run I made; what varies between runs is how much
+uncited prose the model adds around it, and none of that reaches the reader.
+
 ## What the evaluation says
 
 45 questions across six categories, split into 20 for tuning and 25 held out. **Headline figures are the 20-question tuning split, because no fix was ever tuned against it** — see [Honesty about these numbers](#honesty-about-these-numbers) for why that is the right way round here.

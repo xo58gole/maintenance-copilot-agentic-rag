@@ -18,8 +18,8 @@ unanswerable questions declined, 0 fabricated statements, 69.3s median answer.
 
 ## Still to do
 
-1. Add your own screenshots of the chat page in use, if you want them in the README.
-   Everything else in the brief is done.
+Nothing. The chat-page screenshot is in the README (`docs/img/chat-in-use.png`),
+captured from a live answer on this laptop.
 
 The repository is `maintenance-copilot-agentic-rag`, not `turbofan-maintenance-copilot`:
 that name was already taken. The folder on disk still carries the old name, and the ten
@@ -38,8 +38,14 @@ those are corpus input, and editing them would change the committed chunks and e
    its first two runs exposed. The README says so; the tuning split is the clean one.
 4. **Citation coverage counts a refusal as grounded**, since a refusal asserts nothing.
    That convention raised the number and is stated on the page and in the README.
-5. **`qwen3:4b` is still on disk** (2.5 GB). Keep it if you want
+5. **The same question does not always get the same citation coverage.** Asking
+   "How many cycles has engine 31 run?" three times gave 100%, 33%, 33%. The cited
+   fact was identical every time (196 cycles, correct); what varied was how much
+   uncited prose the model added around it, which enforcement then stripped. So the
+   answer a reader sees is stable and the coverage metric is not. The evaluation asks
+   each question once, so it does not capture this.
+6. **`qwen3:4b` is still on disk** (2.5 GB). Keep it if you want
    `scripts/compare_models.py` to reproduce the model comparison; otherwise
    `ollama rm qwen3:4b`.
-6. **Project 03's `data/raw/RUL_FD001.txt` is still 0 KB** in its own repo, untouched as
+7. **Project 03's `data/raw/RUL_FD001.txt` is still 0 KB** in its own repo, untouched as
    you asked. This project downloads its own verified copy and does not depend on it.
