@@ -1,8 +1,11 @@
 # EU AI Act risk classification for this system
 
-Every article and annex quoted here was read from the published text of
-Regulation (EU) 2024/1689 and its amending Regulation (EU) 2026/1744 on EUR-Lex,
-not from secondary guidance. This is an engineering note, not legal advice.
+Every passage in quotation marks below was copied from the published text of
+Regulation (EU) 2024/1689 or its amending Regulation (EU) 2026/1744 on EUR-Lex.
+Everything else is my own reading of those texts: the articles and annexes that
+decide the classification were read there, but the note does not claim to have
+worked through either regulation end to end, and no lawyer has checked it. It is
+an engineering note on how the rules shaped this repository, not legal advice.
 
 ## The system
 
@@ -53,6 +56,43 @@ sectoral regime instead. Article 108 of the AI Act amends Regulation (EU)
 systems that are safety components, "the requirements set out in Chapter III,
 Section 2, of that Regulation shall be taken into account."
 
+### What the Digital Omnibus changed about "safety component"
+
+The product route turns entirely on the phrase "safety component", and
+Regulation (EU) 2026/1744 rewrote it. Its recital 7 states that the original
+definition in Article 3, point (14) "does not provide the necessary clarity to
+allow providers of AI systems to determine whether an AI system qualifies as a
+safety component and, as a result, risks extending the high-risk classification
+of AI systems beyond what is justified by the risk-based approach of that
+Regulation." The replacement definition reads:
+
+> "'safety component' means a component of a product or of an AI system which
+> fulfils a safety function for that product or AI system, or the failure or
+> malfunctioning of which endangers the health and safety of persons or property;
+> for the purposes of this definition, a component fulfils a safety function
+> where its intended purpose is to prevent or mitigate risks to health and safety
+> of persons or property".
+
+Two paragraphs inserted into Article 6 then speak almost directly to a tool like
+this one:
+
+> "1a. For the purposes of this Regulation, including paragraph 1 of this
+> Article, AI systems that are solely used for non-safety related aspects of user
+> assistance, performance optimisation, service efficiency, automation or
+> convenience or quality control shall not qualify as safety components.
+>
+> 1b. Notwithstanding paragraph 1a, AI systems the failure or malfunctioning of
+> which would endanger health and safety shall qualify as safety components."
+
+A copilot that answers a technician's question is user assistance, and its
+intended purpose is not to prevent or mitigate a risk to health and safety: the
+technician's judgement and the work instructions do that. Under 6(1a) it is
+therefore not a safety component. The test that decides it is 6(1b), and that
+test is about how the system is wired into the work rather than about what it is
+asked: a system whose output nobody checks before an engine is released could
+fail in a way that endangers health and safety, and the same code would then be a
+safety component. That is the reason the ticket tool only drafts.
+
 ## Why not high-risk by the use-case route (Article 6(2), Annex III)
 
 Annex III lists eight areas: biometrics; critical infrastructure; education and
@@ -101,9 +141,17 @@ the tool can and cannot establish.
 ## Dates
 
 The AI Act entered into force in 2024 and applies generally from **2 August
-2026**, with Chapters I and II from 2 February 2025 and the transparency chapter
-from 2 August 2025 (Article 113). Article 113(c) originally set Article 6(1) and
-its obligations to apply from 2 August 2027.
+2026**. Article 113 lists three exceptions and no others: Chapters I and II
+apply from 2 February 2025; "Chapter III Section 4, Chapter V, Chapter VII and
+Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of
+Article 101"; and Article 6(1) with its corresponding obligations from 2 August
+2027.
+
+Article 50 sits in Chapter IV, which is in none of those exceptions, so the
+transparency duty applies from the general date, **2 August 2026**. Recital 38
+of the amending regulation confirms that date for the Article 50(2) marking
+obligations and adds a four-month transitional period for providers whose
+generative systems were already on the market "before the 2 August 2026".
 
 Regulation (EU) 2026/1744 of 8 July 2026 (the Digital Omnibus on AI, OJ 24 July
 2026), which amends Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU)
@@ -127,8 +175,13 @@ duty is not deferred.
 ## What is unsettled
 
 Whether a maintenance decision-support tool becomes a "safety component" is the
-genuinely contested question, and the published text does not resolve it for
-borderline cases; the Commission's Article 6(5) guidelines are the place that
-will. The analysis above rests on the tool supporting a human decision rather
-than making it, which is an architectural commitment, not a label. If the human
-step were removed, the classification would have to be redone.
+genuinely contested question. The Digital Omnibus narrowed it considerably —
+before Article 6(1a) existed, an argument that any tool touching maintenance is a
+safety component was at least arguable on the text — but it did not remove it:
+6(1b) still turns on whether a failure "would endanger health and safety", and
+nothing in the published text says how far downstream of a human decision that
+reaches. The Commission's Article 6(5) guidelines are the place that will.
+
+The analysis above rests on the tool supporting a human decision rather than
+making it, which is an architectural commitment, not a label. If the human step
+were removed, the classification would have to be redone.

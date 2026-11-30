@@ -62,9 +62,16 @@ def _format(engine_id: int, payload: dict, transport: str) -> ToolResult:
     evidence = [
         Evidence(
             citation=citation,
+            # Spelled out rather than passed through as the API's `cycles_used` field:
+            # given the raw name, the model reported "the engine has already used 30
+            # cycles", which is the length of the input window, not the engine's age
+            # (engine 31 has run 196 cycles). The evidence has to be unambiguous,
+            # because citation checking catches an uncited sentence, not a wrong one.
             text=(
-                f"predicted_rul = {rul} cycles, risk_level = {risk}, "
-                f"cycles_used = {prediction.get('cycles_used')}, model = {prediction.get('model')}"
+                f"predicted_rul = {rul} cycles remaining, risk_level = {risk}, "
+                f"model = {prediction.get('model')}, computed from the most recent "
+                f"{prediction.get('cycles_used')} cycles of sensor history "
+                f"(the width of the model's input window, not the engine's age)"
             ),
         )
     ]

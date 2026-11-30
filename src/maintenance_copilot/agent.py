@@ -39,8 +39,6 @@ Rules you must follow:
 - Never state a number, a risk level or a procedure that did not come from a tool result.
 - The only valid source of a risk level or a remaining-life figure is the predict_rul tool.
 - Call one tool at a time. Stop calling tools as soon as you have what you need.
-- Draft a ticket only if the technician explicitly asked for one. "Why is this engine at risk"
-  and "what should I do" are answered with words, not by raising a ticket.
 - When you are ready, answer in plain English in at most eight sentences.
 - Put the citation marker at the END of each sentence that uses evidence, like this:
   The predicted remaining life is 15.1 cycles [1].
@@ -60,6 +58,20 @@ Question: {question}
 
 Evidence:
 {evidence}"""
+
+# A model that answers correctly but forgets the markers has not failed to find an
+# answer, and refusing there is worse than the ungrounded answer the check exists to
+# prevent. Measured: llama3.2:3b omitted every marker on a correct manual answer, which
+# the enforcer then replaced with a refusal. So ask once, quoting its own draft back.
+RECITE = """Your answer was rejected: not one sentence carried a citation marker, so none of it
+could be shown to the technician.
+
+Write it again. Keep the same facts and do not add any. Put the marker of the evidence item
+each sentence came from at the END of that sentence, like this:
+  The predicted remaining life is 15.1 cycles [1].
+
+Your rejected answer:
+{draft}"""
 
 DEGRADED_NOTE = (
     "Answering without a language model, so the sources are quoted rather than summarised. "
@@ -134,6 +146,29 @@ class State(TypedDict, total=False):
     dropped: list[str]
     # Declared because LangGraph keeps only the keys its state schema names.
     _started: float
+
+
+# draft_ticket is the only tool that changes anything outside this process, and a 3B
+# model asked "what should I do" reaches for it unprompted: measured, it spent its first
+# two calls on draft_ticket and only missed because the arguments failed validation. A
+# prompt rule did not stop that, so the tool is simply not offered unless the technician
+# asked for a ticket. Two manual questions in the evaluation set mention tickets without
+# asking for one ("Can a high priority ticket be deferred?"), which is why the pattern
+# wants a request verb next to the noun rather than the noun alone.
+# shortcut: a request has to use the word "ticket" or "work order"; widen the pattern if
+# real technicians phrase it some other way.
+TICKET_REQUEST = re.compile(
+    r"\b(raise|raising|draft|drafting|open|create|log|write|issue|file)\b[^.?!]{0,40}"
+    r"\b(ticket|work[ -]?order)\b",
+    re.IGNORECASE,
+)
+
+
+def offered_tools(question: str, tools: list[Tool]) -> list[Tool]:
+    """The tools the model may choose from for this question."""
+    if TICKET_REQUEST.search(question or ""):
+        return tools
+    return [t for t in tools if t.name != "draft_ticket"]
 
 
 def engine_id_in(text: str) -> int | None:
@@ -328,22 +363,36 @@ def build(tools: list[Tool], client: LLMClient | None, settings: Settings):
 
     def compose(state: State) -> dict:
         evidence = state.get("evidence", [])
-        if client is None:
-            draft = template_answer(evidence)
-        else:
-            reply = client.chat(
-                [
-                    {"role": "system", "content": SYSTEM},
-                    {
-                        "role": "user",
-                        "content": COMPOSE.format(question=state["question"], evidence=_evidence_block(evidence)),
-                    },
-                ]
-            )
-            draft = reply.text or state.get("answer") or ""
         allowed = [f"{e['marker']} {e['citation']}" for e in evidence]
-        checked = enforce(draft, allowed)
-        return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped}
+        if client is None:
+            checked = enforce(template_answer(evidence), allowed)
+            return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped}
+
+        prompt = COMPOSE.format(question=state["question"], evidence=_evidence_block(evidence))
+        trace = list(state.get("trace", []))
+        draft = ""
+        for attempt in range(2):
+            messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+            if attempt:
+                messages.append({"role": "user", "content": RECITE.format(draft=draft)})
+            started = time.monotonic()
+            reply = client.chat(messages)
+            draft = reply.text or draft or state.get("answer") or ""
+            checked = enforce(draft, allowed)
+            if checked.coverage or not evidence:
+                break
+            if not attempt:
+                trace.append(
+                    TraceStep(
+                        step=len(trace) + 1,
+                        tool=None,
+                        arguments={},
+                        result_summary="The first draft carried no citation marker, so it was asked for again.",
+                        ok=True,
+                        seconds=round(time.monotonic() - started, 3),
+                    )
+                )
+        return {"answer": checked.text, "coverage": checked.coverage, "dropped": checked.dropped, "trace": trace}
 
     def after_plan(state: State) -> str:
         return "compose" if state.get("pending") is None else "validate"
@@ -374,7 +423,7 @@ def ask(question: str, tools: list[Tool], client: LLMClient | None, settings: Se
     if client is None:
         return _degraded(question, tools, settings, started)
 
-    graph = build(tools, client, settings)
+    graph = build(offered_tools(question, tools), client, settings)
     state: State = {
         "question": question,
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}],

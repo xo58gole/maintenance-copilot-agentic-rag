@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from maintenance_copilot.agent import (
@@ -7,6 +9,7 @@ from maintenance_copilot.agent import (
     ask,
     deterministic_route,
     engine_id_in,
+    offered_tools,
     template_answer,
     validate_call,
 )
@@ -258,11 +261,67 @@ def test_a_tool_that_raises_does_not_take_the_answer_down():
 
 def test_an_uncited_answer_is_replaced_by_a_refusal():
     fake = FakeLLM(
-        [call("predict_rul", engine_id=31), ChatReply("Ready."), ChatReply("Engine 31 will fail on Tuesday.")]
+        [
+            call("predict_rul", engine_id=31),
+            ChatReply("Ready."),
+            ChatReply("Engine 31 will fail on Tuesday."),
+            ChatReply("It will fail on Tuesday, I am sure of it."),
+        ]
     )
     answer = ask(QUESTION, tools(), fake, SETTINGS)
     assert "could not ground" in answer.text.lower()
     assert answer.citation_coverage == 0.0
+
+
+def test_a_draft_with_no_markers_is_asked_for_again_before_being_refused():
+    fake = FakeLLM(
+        [
+            call("predict_rul", engine_id=31),
+            ChatReply("Ready."),
+            ChatReply("The predicted remaining life is 15.2 cycles."),
+            ChatReply("The predicted remaining life is 15.2 cycles [1]."),
+        ]
+    )
+    answer = ask(QUESTION, tools(), fake, SETTINGS)
+    assert answer.text == "The predicted remaining life is 15.2 cycles [1]."
+    assert answer.citation_coverage == 1.0
+    assert not fake.script, "the retry should have consumed the second draft"
+    assert [s.tool for s in answer.trace] == ["predict_rul", None]
+    assert "no citation marker" in answer.trace[-1].result_summary
+
+
+@pytest.mark.parametrize(
+    "question, offered",
+    [
+        ("Why is engine 31 at high risk and what should I do?", False),
+        ("What should I do about engine 34?", False),
+        # Both of these mention a ticket without asking for one.
+        ("At what exhaust gas temperature rise does the work instruction require a medium priority ticket?", False),
+        ("Can a high priority ticket be deferred?", False),
+        ("Raise a high priority ticket for engine 31 to inspect the hot section.", True),
+        ("Engine 34 needs a compressor section inspection. Draft the ticket at high priority.", True),
+        ("Draft a medium priority ticket for engine 42 about a rising exhaust gas temperature trend.", True),
+        ("Open a work order for engine 12.", True),
+    ],
+)
+def test_draft_ticket_is_only_offered_when_a_ticket_was_asked_for(question, offered):
+    names = [t.name for t in offered_tools(question, tools())]
+    assert ("draft_ticket" in names) is offered
+    assert len(names) == 4 if offered else len(names) == 3
+
+
+def test_the_model_never_sees_the_ticket_tool_on_a_diagnosis_question():
+    fake = FakeLLM([call("predict_rul", engine_id=31), ChatReply("Ready."), ChatReply("Risk is high [1].")])
+    ask(QUESTION, tools(), fake, SETTINGS)
+    schemas = json.dumps(fake.calls[0][1])
+    assert "predict_rul" in schemas and "draft_ticket" not in schemas
+
+
+def test_a_cited_first_draft_is_not_asked_for_twice():
+    fake = FakeLLM([call("predict_rul", engine_id=31), ChatReply("Ready."), ChatReply("Risk is high [1].")])
+    answer = ask(QUESTION, tools(), fake, SETTINGS)
+    assert answer.text == "Risk is high [1]."
+    assert [s.tool for s in answer.trace] == ["predict_rul"]
 
 
 def test_answer_serialises_for_the_api():

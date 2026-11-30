@@ -182,7 +182,7 @@ function render(data) {
     const tr = document.createElement("tr");
     const cells = [
       String(step.step),
-      step.tool + (step.fell_back ? " (keyword fallback)" : step.retried ? " (retried)" : ""),
+      (step.tool ?? "compose") + (step.fell_back ? " (keyword fallback)" : step.retried ? " (retried)" : ""),
       JSON.stringify(step.arguments),
       (step.ok ? "" : "failed: ") + step.result_summary,
       String(step.seconds)
