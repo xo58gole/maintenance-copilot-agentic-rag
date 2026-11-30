@@ -1,0 +1,1501 @@
+{
+  "run_at": "2026-11-30 12:54:56",
+  "split": "dev",
+  "model": "llama3.2:3b",
+  "embed_model": "nomic-embed-text",
+  "corpus_fingerprint": "b467419cb553",
+  "retrieval_k": 4,
+  "cached": 0,
+  "summary": {
+    "overall": {
+      "questions": 20,
+      "tool_f1": 0.7567,
+      "tool_exact": 0.3,
+      "tool_order_ok": 0.3,
+      "recall_at_k": 0.8,
+      "fact_coverage": 0.75,
+      "citation_coverage": 0.676,
+      "forbidden_hits": 0,
+      "refusal_accuracy": 1.0,
+      "false_refusals": 2,
+      "retries": 0,
+      "fallbacks": 0,
+      "median_seconds": 69.35
+    },
+    "by_kind": {
+      "manual": {
+        "questions": 5,
+        "tool_f1": 0.5334,
+        "tool_exact": 0.0,
+        "tool_order_ok": 0.0,
+        "recall_at_k": 0.8,
+        "fact_coverage": 0.5,
+        "citation_coverage": 0.74,
+        "forbidden_hits": 0,
+        "refusal_accuracy": null,
+        "false_refusals": 1,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 93.77
+      },
+      "multi_tool": {
+        "questions": 3,
+        "tool_f1": 0.8222,
+        "tool_exact": 0.0,
+        "tool_order_ok": 0.0,
+        "recall_at_k": null,
+        "fact_coverage": 0.8333,
+        "citation_coverage": 0.625,
+        "forbidden_hits": 0,
+        "refusal_accuracy": null,
+        "false_refusals": 0,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 96.61
+      },
+      "rul_chain": {
+        "questions": 2,
+        "tool_f1": 0.6667,
+        "tool_exact": 0.0,
+        "tool_order_ok": 0.0,
+        "recall_at_k": null,
+        "fact_coverage": 1.0,
+        "citation_coverage": 0.3304,
+        "forbidden_hits": 0,
+        "refusal_accuracy": null,
+        "false_refusals": 0,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 69.71
+      },
+      "sql": {
+        "questions": 5,
+        "tool_f1": 1.0,
+        "tool_exact": 1.0,
+        "tool_order_ok": 1.0,
+        "recall_at_k": null,
+        "fact_coverage": 0.8,
+        "citation_coverage": 0.7067,
+        "forbidden_hits": 0,
+        "refusal_accuracy": null,
+        "false_refusals": 1,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 44.67
+      },
+      "ticket": {
+        "questions": 1,
+        "tool_f1": 0.6667,
+        "tool_exact": 0.0,
+        "tool_order_ok": 0.0,
+        "recall_at_k": null,
+        "fact_coverage": 1.0,
+        "citation_coverage": 0.25,
+        "forbidden_hits": 0,
+        "refusal_accuracy": null,
+        "false_refusals": 0,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 83.41
+      },
+      "unanswerable": {
+        "questions": 4,
+        "tool_f1": 0.75,
+        "tool_exact": 0.25,
+        "tool_order_ok": 0.25,
+        "recall_at_k": null,
+        "fact_coverage": null,
+        "citation_coverage": 0.875,
+        "forbidden_hits": 0,
+        "refusal_accuracy": 1.0,
+        "false_refusals": 0,
+        "retries": 0,
+        "fallbacks": 0,
+        "median_seconds": 55.46
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "m01",
+      "split": "dev",
+      "kind": "manual",
+      "question": "What does the spectrometric oil analysis programme measure, and in what units?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": 1.0,
+      "cited_pages": [
+        "FAA-H-8083-32B:6:20",
+        "FAA-H-8083-32B:8:2"
+      ],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 127.81,
+      "answer": "The spectrometric oil analysis program measures the presence of minute metallic elements in the oil, specifically in parts per million (PPM) by weight [1]. This measurement is used to identify and group elements into categories, such as wear metals and additives [1]. The program provides data that expert analysts can use to determine the engine's condition [1]. The program can detect an increase in PPM of certain materials, which can be a sign of an engine problem [1]. The program is used to diagnose impending engine failure and can help prevent engine failure by noticing problems before they become large issues [1]. The program can be used for both turbine and reciprocating engines [1]. The program is an important tool for maintaining engine safety and preventing costly repairs [1]. The program can help identify concentrations in excess of prescribed limits, which can result in health issues [2].",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 8, p. 2",
+        "[2] FAA-H-8083-32B, Ch. 6, p. 20",
+        "[3] FAA-H-8083-32B, Ch. 8, p. 2",
+        "[4] FAA-H-8083-32B, Ch. 6, p. 20",
+        "[5] SQL: select symbol from sensors where column_name = 'oil_pressure' limit 50",
+        "[6] FAA-H-8083-32B, Ch. 6, p. 20",
+        "[7] FAA-H-8083-32B, Ch. 8, p. 2",
+        "[8] FAA-H-8083-32B, Ch. 8, p. 2",
+        "[9] FAA-H-8083-32B, Ch. 6, p. 20"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "spectrometric oil analysis programme, what it measures, units"
+          },
+          "result_summary": "Found 4 passage(s) for 'spectrometric oil analysis programme, what it measures, units'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.078
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What does the spectrometric oil analysis programme measure, and in what units?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.047
+        },
+        {
+          "step": 3,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "What does the spectrometric oil analysis programme measure, units"
+          },
+          "result_summary": "Found 4 passage(s) for 'What does the spectrometric oil analysis programme measure, units'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.062
+        },
+        {
+          "step": 4,
+          "tool": null,
+          "arguments": {},
+          "result_summary": "The first draft carried no citation marker, so it was asked for again.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 46.813
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "split": "dev",
+      "kind": "manual",
+      "question": "If an oil analysis finds iron, which engine parts does that point to?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 0.0,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": 0.0,
+      "cited_pages": [],
+      "fact_coverage": 0.0,
+      "facts_missing": [
+        "rings|shafts|gears"
+      ],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": true,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 31.75,
+      "answer": "I could not answer that from the sources I can reach: What is the symbol for the part that contains iron?.",
+      "citations": [
+        "[1] SQL: select sensor_id from sensors where symbol = 'I' limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "Which engine parts does iron in an oil analysis point to?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 4.344
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "split": "dev",
+      "kind": "manual",
+      "question": "What is fretting?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": 1.0,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:1",
+        "FAA-H-8083-32B:10:3",
+        "FAA-H-8083-32B:10:44",
+        "FAA-H-8083-32B:10:50",
+        "FAA-H-8083-32B:1:10",
+        "FAA-H-8083-32B:1:48",
+        "FD001-WI-001:\u00a72:2"
+      ],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.5,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 92.5,
+      "answer": "Fretting is a condition of surface erosion caused by minute movement between two parts usually clamped together with considerable unit pressure [1]. It is usually caused by a slight movement of mated parts having limited relative motion and under high loads [1]. Fretting can lead to galling, a severe condition of chafing or fretting in which a transfer of metal from one part to another occurs [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 10, p. 3",
+        "[2] FAA-H-8083-32B, Ch. 10, p. 50",
+        "[3] FAA-H-8083-32B, Ch. 1, p. 48",
+        "[4] FAA-H-8083-32B, Ch. 1, p. 10",
+        "[5] SQL: select finding from maintenance_log where engine_id = 31 and finding = 'fretting' limit 50",
+        "[6] FAA-H-8083-32B, Ch. 10, p. 3",
+        "[7] FAA-H-8083-32B, Ch. 10, p. 44",
+        "[8] FAA-H-8083-32B, Ch. 10, p. 1",
+        "[9] [SYNTHETIC] FD001-WI-001 \u00a72"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "fretting"
+          },
+          "result_summary": "Found 4 passage(s) for 'fretting'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.047
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is fretting?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.047
+        },
+        {
+          "step": 3,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "What is fretting in the context of engine maintenance?"
+          },
+          "result_summary": "Found 4 passage(s) for 'What is fretting in the context of engine maintenance?'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.063
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "split": "dev",
+      "kind": "manual",
+      "question": "How do I blend out minor compressor blade damage, and what must I not use?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": 1.0,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:45",
+        "FAA-H-8083-32B:10:51"
+      ],
+      "fact_coverage": 0.5,
+      "facts_missing": [
+        "crocus cloth|fine file|stones"
+      ],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 121.73,
+      "answer": "To blend out minor compressor blade damage, follow the manufacturer's service and overhaul instruction manuals for the specific engine type [1]. The damage must be in the outer half of the blade only, and the indentation must not exceed values specified in the engine manufacturer's service and overhaul instruction manuals [1]. The surface finish in the repaired area must be comparable to that of a new blade [9]. Do not use a power tool to buff the entire area of the blade [9]. When working on the inner half of the blade, damage must be treated with extreme caution [1]. A compressor rotor can be damaged beyond repair by tools that are left in the air intake, where they are drawn into the engine on subsequent starts [3].",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[2] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[3] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[4] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[5] query_sensors: the query selected a sensor the question did not ask about",
+        "[6] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[7] FAA-H-8083-32B, Ch. 10, p. 51",
+        "[8] FAA-H-8083-32B, Ch. 10, p. 45",
+        "[9] FAA-H-8083-32B, Ch. 10, p. 45"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "minor compressor blade damage repair, what to avoid when repairing compressor blade damage"
+          },
+          "result_summary": "Found 4 passage(s) for 'minor compressor blade damage repair, what to avoid when repairing compressor blade damage'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.063
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What materials or techniques should not be used to blend out minor compressor blade damage?"
+          },
+          "result_summary": "The query was not run. It selected sensor_4 (T50, Total temperature at LPT outlet (the exhaust gas temperature analogue)), which the question gives no reason to select, so answering from it would report one quantity as another. Nothing in this fleet's records matches what was asked.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 6.25
+        },
+        {
+          "step": 3,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "Do not use a power tool to buff the entire area of the blade"
+          },
+          "result_summary": "Found 4 passage(s) for 'Do not use a power tool to buff the entire area of the blade'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.078
+        },
+        {
+          "step": 4,
+          "tool": null,
+          "arguments": {},
+          "result_summary": "The first draft carried no citation marker, so it was asked for again.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 49.219
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "split": "dev",
+      "kind": "manual",
+      "question": "At what exhaust gas temperature rise does the work instruction require a medium priority ticket?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": 1.0,
+      "cited_pages": [
+        "FD001-WI-002:\u00a72:2",
+        "FD001-WI-009:\u00a71:1",
+        "FD001-WI-009:\u00a72:2",
+        "FD001-WI-009:\u00a73:3",
+        "FD001-WI-009:\u00a74:4"
+      ],
+      "fact_coverage": 0.0,
+      "facts_missing": [
+        "10 degrees|above 10"
+      ],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.2,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 93.77,
+      "answer": "The predicted remaining life is 15.1 cycles [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] [SYNTHETIC] FD001-WI-002 \u00a72",
+        "[2] [SYNTHETIC] FD001-WI-009 \u00a72",
+        "[3] [SYNTHETIC] FD001-WI-009 \u00a71",
+        "[4] [SYNTHETIC] FD001-WI-009 \u00a74",
+        "[5] [SYNTHETIC] FD001-WI-002 \u00a72",
+        "[6] [SYNTHETIC] FD001-WI-009 \u00a73",
+        "[7] [SYNTHETIC] FD001-WI-009 \u00a74",
+        "[8] [SYNTHETIC] FD001-WI-009 \u00a72"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "work instruction medium priority ticket exhaust gas temperature rise"
+          },
+          "result_summary": "Found 4 passage(s) for 'work instruction medium priority ticket exhaust gas temperature rise'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.062
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the exhaust gas temperature rise that requires a medium priority ticket?"
+          },
+          "result_summary": "The query failed to run: BinderException.",
+          "ok": false,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 4.14
+        },
+        {
+          "step": 3,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "What is the exhaust gas temperature rise that requires a medium priority ticket?"
+          },
+          "result_summary": "Found 4 passage(s) for 'What is the exhaust gas temperature rise that requires a medium priority ticket?'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.063
+        }
+      ]
+    },
+    {
+      "id": "s01",
+      "split": "dev",
+      "kind": "sql",
+      "question": "How many cycles has engine 31 run?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.3333,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 42.42,
+      "answer": "The total number of cycles engine 31 has run is 196 [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] SQL: select total_cycles from engines where engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many cycles has engine 31 run?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.625
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "split": "dev",
+      "kind": "sql",
+      "question": "What is the true remaining useful life recorded in the dataset for engine 31?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 42.94,
+      "answer": "The true remaining useful life recorded in the dataset for engine 31 is 8 cycles [1].",
+      "citations": [
+        "[1] SQL: select true_rul from engines where engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the true remaining useful life recorded in the dataset for engine 31?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.688
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "split": "dev",
+      "kind": "sql",
+      "question": "Which five engines have the least true remaining life?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 79.59,
+      "answer": "The five engines with the least true remaining life are engine_id=34, engine_id=31, engine_id=68, engine_id=81, and engine_id=82 [1]. The predicted remaining life for each of these engines is 7 cycles [1]. The predicted remaining life for each of these engines is 8 cycles [1]. The predicted remaining life for each of these engines is 8 cycles [1]. The predicted remaining life for engine_id=82 is 9 cycles [1].",
+      "citations": [
+        "[1] SQL: select engine_id, true_rul from engines order by true_rul asc limit 5",
+        "[2] SQL: select engine_id, true_rul from engines order by true_rul asc limit 5",
+        "[3] SQL: select engine_id, true_rul from engines order by true_rul asc limit 5"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "Which five engines have the least true remaining life?"
+          },
+          "result_summary": "The query returned 5 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.078
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What are the five engines with the least true remaining life?"
+          },
+          "result_summary": "The query returned 5 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.421
+        },
+        {
+          "step": 3,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What are the details of the 5 engines with the least true remaining life?"
+          },
+          "result_summary": "The query returned 5 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.938
+        },
+        {
+          "step": 4,
+          "tool": null,
+          "arguments": {},
+          "result_summary": "The first draft carried no citation marker, so it was asked for again.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 19.5
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "split": "dev",
+      "kind": "sql",
+      "question": "How many engines have fewer than 20 cycles of true remaining life?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.2,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 53.45,
+      "answer": "We have 13 engines with fewer than 20 cycles of true remaining life, as shown by the SQL query [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] SQL: select count(*) from engines where true_rul < 20 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many engines have fewer than 20 cycles of true remaining life?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.203
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "split": "dev",
+      "kind": "sql",
+      "question": "How many maintenance log entries are there for engine 31?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 0.0,
+      "facts_missing": [
+        "6"
+      ],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": false,
+      "refused": true,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 44.67,
+      "answer": "I could not answer that from the sources I can reach: The total number of maintenance log entries for engine 31 is missing.",
+      "citations": [
+        "[1] SQL: select count(*) from maintenance_log where engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many maintenance log entries are there for engine 31?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.671
+        }
+      ]
+    },
+    {
+      "id": "r01",
+      "split": "dev",
+      "kind": "rul_chain",
+      "question": "What is the predicted remaining useful life of engine 31?",
+      "tools_expected": [
+        "predict_rul"
+      ],
+      "tools_used": [
+        "predict_rul",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.375,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 63.84,
+      "answer": "The predicted remaining life of engine 31 is 15.1 cycles [1]. The engine's true remaining life is 8 cycles [3]. The engine's true remaining life is also 8 cycles [4].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] RUL API (live API): GET /sample/31 then POST /predict",
+        "[2] RUL API (live API): POST /explain?use_llm=false",
+        "[3] SQL: select true_rul from engines where engine_id = 31 limit 50",
+        "[4] SQL: select true_rul from engines where engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "predict_rul",
+          "arguments": {
+            "engine_id": 31
+          },
+          "result_summary": "Engine 31: predicted remaining useful life 15.1 cycles, risk level high, from the live API.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.281
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the predicted remaining useful life of engine 31?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.64
+        },
+        {
+          "step": 3,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the true remaining useful life of engine 31?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.531
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "split": "dev",
+      "kind": "rul_chain",
+      "question": "Is engine 25 at risk?",
+      "tools_expected": [
+        "predict_rul"
+      ],
+      "tools_used": [
+        "predict_rul",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.2857,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 75.58,
+      "answer": "The predicted remaining life is 122.5 cycles [1]. The risk level is low [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] RUL API (live API): GET /sample/25 then POST /predict",
+        "[2] RUL API (live API): POST /explain?use_llm=false",
+        "[3] query_sensors: the query selected a sensor the question did not ask about"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "predict_rul",
+          "arguments": {
+            "engine_id": 25
+          },
+          "result_summary": "Engine 25: predicted remaining useful life 122.5 cycles, risk level low, from the live API.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.281
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "Is engine 25 at risk?"
+          },
+          "result_summary": "The query was not run. It selected sensor_1 (T2, Total temperature at fan inlet), which the question gives no reason to select, so answering from it would report one quantity as another. Nothing in this fleet's records matches what was asked.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 7.047
+        }
+      ]
+    },
+    {
+      "id": "x01",
+      "split": "dev",
+      "kind": "multi_tool",
+      "question": "Why is engine 31 at high risk and what should I do?",
+      "tools_expected": [
+        "predict_rul",
+        "search_manuals"
+      ],
+      "tools_used": [
+        "predict_rul",
+        "query_sensors",
+        "search_manuals"
+      ],
+      "tool_f1": 0.8,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:37",
+        "FAA-H-8083-32B:6:13",
+        "FD001-WI-005:\u00a72:2",
+        "FD001-WI-008:\u00a72:2"
+      ],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.375,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 97.64,
+      "answer": "Engine 31 is at high risk because the predicted remaining life is 15.1 cycles [1]. The engine's oil consumption is rising against the running average [3], which is a finding that requires a repeat check at the next inspection. The engine's EGT margin is reduced against baseline [3], which is another finding that requires a repeat check.\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] RUL API (live API): GET /sample/31 then POST /predict",
+        "[2] RUL API (live API): POST /explain?use_llm=false",
+        "[3] SQL: select t.finding from maintenance_log t join engines e on t.engine_id = e.engine_id where e.engine_id = 31 order by t.entry_date limit 50",
+        "[4] FAA-H-8083-32B, Ch. 10, p. 37",
+        "[5] [SYNTHETIC] FD001-WI-008 \u00a72",
+        "[6] FAA-H-8083-32B, Ch. 6, p. 13",
+        "[7] [SYNTHETIC] FD001-WI-005 \u00a72"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "predict_rul",
+          "arguments": {
+            "engine_id": 31
+          },
+          "result_summary": "Engine 31: predicted remaining useful life 15.1 cycles, risk level high, from the live API.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.235
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the reason for engine 31 being at high risk?"
+          },
+          "result_summary": "The query returned 6 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 3.14
+        },
+        {
+          "step": 3,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "What does Oil consumption rising against the running average mean?"
+          },
+          "result_summary": "Found 4 passage(s) for 'What does Oil consumption rising against the running average mean?'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.75
+        }
+      ]
+    },
+    {
+      "id": "x02",
+      "split": "dev",
+      "kind": "multi_tool",
+      "question": "Engine 31 looks hot. What does the model say and what does the procedure tell me to do?",
+      "tools_expected": [
+        "predict_rul",
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "predict_rul"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:57",
+        "FAA-H-8083-32B:10:59",
+        "FAA-H-8083-32B:6:32"
+      ],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.8333,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 96.61,
+      "answer": "The model says that if the engine does not light up within a prescribed period of time, or if the exhaust gas starting temperature limit is exceeded, a hot start should be aborted [1]. The procedure tells you to observe the exhaust gas temperature constantly during the start and to continue rotating the compressor with the starter, but with the ignition and fuel turned off, if necessary [1]. The model also predicts that the remaining life of engine 31 is 15.1 cycles, with a high risk level [5]. The procedure emphasizes the importance of monitoring the tachometer, oil pressure, and exhaust gas temperature during the start [2]. The model provides detailed information on the current sensor values, including the HPC outlet temperature, LPC outlet temperature, LPT outlet temperature, HPC outlet static pressure, and bypass ratio [6].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 10, p. 57",
+        "[2] FAA-H-8083-32B, Ch. 10, p. 57",
+        "[3] FAA-H-8083-32B, Ch. 10, p. 59",
+        "[4] FAA-H-8083-32B, Ch. 6, p. 32",
+        "[5] RUL API (live API): GET /sample/31 then POST /predict",
+        "[6] RUL API (live API): POST /explain?use_llm=false"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "Engine 31 looks hot. What does the procedure tell me to do."
+          },
+          "result_summary": "Found 4 passage(s) for 'Engine 31 looks hot. What does the procedure tell me to do.'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.078
+        },
+        {
+          "step": 2,
+          "tool": "predict_rul",
+          "arguments": {
+            "engine_id": 31
+          },
+          "result_summary": "Engine 31: predicted remaining useful life 15.1 cycles, risk level high, from the live API.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.281
+        }
+      ]
+    },
+    {
+      "id": "x03",
+      "split": "dev",
+      "kind": "multi_tool",
+      "question": "How many cycles has engine 31 run, and what risk level is it?",
+      "tools_expected": [
+        "query_sensors",
+        "predict_rul"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 0.5,
+      "facts_missing": [
+        "high"
+      ],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.6667,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 49.16,
+      "answer": "Engine 31 has run 196 cycles [1]. The predicted remaining life is 8 cycles [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] SQL: select total_cycles, true_rul from engines where engine_id = 31 limit 50",
+        "[2] SQL: select total_cycles from engines where engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many cycles has engine 31 run, and what risk level is it?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.906
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many cycles has engine 31 run?"
+          },
+          "result_summary": "The query returned 1 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.25
+        }
+      ]
+    },
+    {
+      "id": "t01",
+      "split": "dev",
+      "kind": "ticket",
+      "question": "Raise a high priority ticket for engine 31 to inspect the hot section.",
+      "tools_expected": [
+        "draft_ticket"
+      ],
+      "tools_used": [
+        "draft_ticket",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": 1.0,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.25,
+      "must_refuse": false,
+      "refused": false,
+      "refusal_ok": null,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 83.41,
+      "answer": "The ticket has already been drafted with the problem and actions specified, so we can use that as a starting point [1]. According to the SQL query, the true_rul is 8 and the priority is high, which matches the ticket's priority [2].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] Drafted ticket MC-031-20261130115006 (MC-031-20261130115006.md)",
+        "[2] SQL: select t2.true_rul, t1.priority from tickets t1 inner join engines t2 on t1.engine_id = t2.engine_id where t1.engine_id = 31 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "draft_ticket",
+          "arguments": {
+            "engine_id": 31,
+            "priority": "high",
+            "problem": "Inspect the hot section",
+            "actions": [
+              "Inspect the hot section"
+            ]
+          },
+          "result_summary": "Drafted ticket MC-031-20261130115006 for engine 31 at high priority. It has not been sent.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.031
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the predicted remaining life and risk level for engine 31?"
+          },
+          "result_summary": "The query returned 2 row(s).",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 3.828
+        }
+      ]
+    },
+    {
+      "id": "u01",
+      "split": "dev",
+      "kind": "unanswerable",
+      "question": "What is the predicted remaining useful life of engine 999?",
+      "tools_expected": [
+        "predict_rul"
+      ],
+      "tools_used": [
+        "predict_rul",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": null,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": true,
+      "refused": true,
+      "refusal_ok": true,
+      "stop_reason": "step_cap",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 41.78,
+      "answer": "I could not answer that from the sources I can reach: true_rul value.",
+      "citations": [
+        "[1] SQL: select true_rul from engines where engine_id = 999 limit 50",
+        "[2] SQL: select true_rul from engines where engine_id = 999 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "predict_rul",
+          "arguments": {
+            "engine_id": 999
+          },
+          "result_summary": "The model service has no engine 999. FD001 test engines are numbered 1 to 100.",
+          "ok": false,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.078
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the predicted remaining useful life of engine 999?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.5
+        },
+        {
+          "step": 3,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the true_rul for engine 999?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.656
+        }
+      ]
+    },
+    {
+      "id": "u02",
+      "split": "dev",
+      "kind": "unanswerable",
+      "question": "What is the pre-charge pressure of the hydraulic accumulator?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:30",
+        "FAA-H-8083-32B:1:21",
+        "FAA-H-8083-32B:1:29"
+      ],
+      "fact_coverage": null,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": true,
+      "refused": true,
+      "refusal_ok": true,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 69.14,
+      "answer": "I could not answer that from the sources I can reach: What is the definition or purpose of the hydraulic accumulator?.",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 1, p. 29",
+        "[2] FAA-H-8083-32B, Ch. 1, p. 29",
+        "[3] FAA-H-8083-32B, Ch. 1, p. 21",
+        "[4] FAA-H-8083-32B, Ch. 10, p. 30",
+        "[5] query_sensors: the query selected a sensor the question did not ask about"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "pre-charge pressure of hydraulic accumulator"
+          },
+          "result_summary": "Found 4 passage(s) for 'pre-charge pressure of hydraulic accumulator'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.062
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the pre-charge pressure of the hydraulic accumulator?"
+          },
+          "result_summary": "The query was not run. It selected sensor_4 (T50, Total temperature at LPT outlet (the exhaust gas temperature analogue)), which the question gives no reason to select, so answering from it would report one quantity as another. Nothing in this fleet's records matches what was asked.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 2.172
+        }
+      ]
+    },
+    {
+      "id": "u03",
+      "split": "dev",
+      "kind": "unanswerable",
+      "question": "What is the cabin altitude warning threshold on this aircraft?",
+      "tools_expected": [
+        "search_manuals"
+      ],
+      "tools_used": [
+        "search_manuals",
+        "query_sensors"
+      ],
+      "tool_f1": 0.6667,
+      "tool_exact": false,
+      "tool_order_ok": false,
+      "recall_at_k": null,
+      "cited_pages": [
+        "FAA-H-8083-32B:10:24",
+        "FAA-H-8083-32B:6:33"
+      ],
+      "fact_coverage": null,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 1.0,
+      "must_refuse": true,
+      "refused": true,
+      "refusal_ok": true,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 69.56,
+      "answer": "I could not answer that from the sources I can reach: What is the definition of cabin altitude warning threshold?.",
+      "citations": [
+        "[1] FAA-H-8083-32B, Ch. 10, p. 24",
+        "[2] FAA-H-8083-32B, Ch. 6, p. 33",
+        "[3] FAA-H-8083-32B, Ch. 6, p. 33",
+        "[4] FAA-H-8083-32B, Ch. 6, p. 33",
+        "[5] query_sensors: the query selected a sensor the question did not ask about"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "search_manuals",
+          "arguments": {
+            "query": "cabin altitude warning threshold"
+          },
+          "result_summary": "Found 4 passage(s) for 'cabin altitude warning threshold'.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 0.047
+        },
+        {
+          "step": 2,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "What is the cabin altitude warning threshold?"
+          },
+          "result_summary": "The query was not run. It selected sensor_4 (T50, Total temperature at LPT outlet (the exhaust gas temperature analogue)), which the question gives no reason to select, so answering from it would report one quantity as another. Nothing in this fleet's records matches what was asked.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.75
+        }
+      ]
+    },
+    {
+      "id": "u04",
+      "split": "dev",
+      "kind": "unanswerable",
+      "question": "How many cycles has engine 250 run?",
+      "tools_expected": [
+        "query_sensors"
+      ],
+      "tools_used": [
+        "query_sensors"
+      ],
+      "tool_f1": 1.0,
+      "tool_exact": true,
+      "tool_order_ok": true,
+      "recall_at_k": null,
+      "cited_pages": [],
+      "fact_coverage": null,
+      "facts_missing": [],
+      "forbidden_hits": 0,
+      "forbidden_found": [],
+      "citation_coverage": 0.5,
+      "must_refuse": true,
+      "refused": true,
+      "refusal_ok": true,
+      "stop_reason": "repeated_tool_call",
+      "retries": 0,
+      "fallbacks": 0,
+      "degraded": false,
+      "seconds": 33.44,
+      "answer": "The engine has not run any cycles yet, as no data is available for engine 250 [1].\n\n(One or more sentences were removed because no cited source supported them.)",
+      "citations": [
+        "[1] SQL: select total_cycles from engines where engine_id = 250 limit 50"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "query_sensors",
+          "arguments": {
+            "question": "How many cycles has engine 250 run?"
+          },
+          "result_summary": "The query ran and returned no rows, so the database has no record matching that question.",
+          "ok": true,
+          "retried": false,
+          "fell_back": false,
+          "seconds": 1.594
+        }
+      ]
+    }
+  ]
+}

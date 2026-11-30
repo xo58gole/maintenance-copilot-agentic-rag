@@ -36,12 +36,20 @@ def citation_source(citation: str) -> str:
         return "RUL model API"
     if text.lower().startswith("drafted ticket"):
         return "Drafted ticket"
+    # The SQL tool citing its own refusal: it found no column for the quantity asked
+    # about, or the statement selected a sensor the question never mentioned.
+    if text.startswith("query_sensors:"):
+        return "Query declined"
     return "Other"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default=str(ROOT / "eval" / "results.json"))
+    # The page carries both splits. The dev split is the headline because no fix was ever
+    # tuned against it; the held-out split was re-run three times while fixing what its
+    # first two runs exposed, so it is shown as the second number with that said plainly.
+    parser.add_argument("--also", default=None, help="a second results file to show alongside")
     args = parser.parse_args()
 
     results_path = Path(args.results)
@@ -68,8 +76,19 @@ def main() -> int:
     comparison_path = ROOT / "eval" / "model_comparison.json"
     comparison = json.loads(comparison_path.read_text(encoding="utf-8")) if comparison_path.exists() else None
 
+    other = None
+    if args.also:
+        extra = json.loads(Path(args.also).read_text(encoding="utf-8"))
+        other = {
+            "split": extra["split"],
+            "run_at": extra["run_at"],
+            "questions": extra["summary"]["overall"]["questions"],
+            "overall": extra["summary"]["overall"],
+        }
+
     data = {
         "model_comparison": comparison,
+        "other_split": other,
         "meta": {
             "run_at": payload["run_at"],
             "split": payload["split"],
@@ -137,6 +156,8 @@ def main() -> int:
     print(f"  citations        {overall['citation_coverage']}")
     print(f"  refusals         {overall['refusal_accuracy']}")
     print(f"  evidence sources {dict(sources)}")
+    if other:
+        print(f"  also embedded    {other['split']} ({other['questions']} questions)")
     return 0
 
 

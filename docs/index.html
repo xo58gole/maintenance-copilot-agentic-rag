@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turbofan maintenance copilot — agentic RAG, measured</title>
-<meta name="description" content="An agentic RAG copilot for turbofan maintenance: four tools, cited answers, and a 45-question evaluation with a held-out split.">
+<meta name="description" content="An agentic RAG copilot for turbofan maintenance: four tools, cited answers, and a 45-question evaluation split into a tuning half and a held-out half.">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script src="data.js"></script>
 <style>
@@ -177,19 +177,21 @@ const overall = D.summary.overall;
 const byKind = D.summary.by_kind;
 
 /* ---------- header, KPIs ---------- */
-el("eyebrow").textContent = `Portfolio project 04 · agentic AI · ${D.meta.questions} held-out questions`;
+el("eyebrow").textContent = `Portfolio project 04 · agentic AI · ${D.meta.questions} questions, untuned split`;
 el("lead").innerHTML =
   `A technician asks in plain English. The agent decides which of four tools to use, then answers with a ` +
-  `citation on every claim. On the held-out half of the evaluation it picks the exact right tool sequence ` +
+  `citation on every claim. On the half of the evaluation no fix was ever tuned against it picks the exact ` +
+  `right tool sequence ` +
   `<strong>${pct(overall.tool_exact)}</strong> of the time, grounds <strong>${pct(overall.citation_coverage)}</strong> ` +
   `of its factual sentences, and declines <strong>${pct(overall.refusal_accuracy)}</strong> of the questions ` +
   `built to have no answer — running entirely on a CPU-only laptop with no paid API.`;
 
 const kpis = [
-  { label: "Tool choice", value: pct(overall.tool_exact), note: `exact sequence on ${overall.questions} held-out questions` },
+  { label: "Tool choice", value: pct(overall.tool_exact), note: `exact sequence on ${overall.questions} untuned questions` },
   { label: "Retrieval recall@k", value: pct(overall.recall_at_k), note: `gold page cited, k = ${D.meta.retrieval_k}` },
   { label: "Citation coverage", value: pct(overall.citation_coverage), note: "factual sentences carrying a real source" },
-  { label: "Refusal accuracy", value: pct(overall.refusal_accuracy), note: `${overall.forbidden_hits} forbidden statements made` }
+  { label: "Refusal accuracy", value: pct(overall.refusal_accuracy),
+    note: `${overall.forbidden_hits} fabricated statements, ${overall.false_refusals} false refusals` }
 ];
 el("kpis").innerHTML = kpis.map(k =>
   `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="note">${k.note}</div></div>`
@@ -200,7 +202,14 @@ el("provenance").textContent =
   `${D.corpus.chunks_total} chunks over ${D.corpus.pages_indexed} pages from ${D.corpus.documents} documents ` +
   `(${D.corpus.chunks_faa} FAA, ${D.corpus.chunks_synthetic} synthetic); ` +
   `${D.corpus.pages_dropped} of ${D.corpus.pages_seen} PDF pages were dropped as unextractable. ` +
-  `Evaluated on the ${D.meta.split} split, run ${D.meta.run_at}, corpus ${D.meta.corpus_fingerprint}.`;
+  `Headline figures are the ${D.meta.split.replace("_", "-")} split, run ${D.meta.run_at}, corpus ${D.meta.corpus_fingerprint}.` +
+  (D.other_split
+    ? ` The ${D.other_split.split.replace("_", "-")} split (${D.other_split.questions} questions) scores ` +
+      `${pct(D.other_split.overall.tool_exact)} tool choice, ${pct(D.other_split.overall.recall_at_k)} recall@k and ` +
+      `${pct(D.other_split.overall.refusal_accuracy)} refusal accuracy, but it was re-run three times while fixing ` +
+      `what its earlier runs exposed, so it is development history rather than a blind measurement. The split ` +
+      `shown above was never tuned against.`
+    : "");
 
 /* ---------- worked example ---------- */
 if (D.demo) {
@@ -267,7 +276,7 @@ function drawSources() {
     hovertemplate: "%{y}: %{x} citations<extra></extra>"
   }], Object.assign(layoutBase(), {
     showlegend: false,
-    margin: { l: narrow() ? 110 : 158, r: 24, t: 10, b: 44 },
+    margin: { l: narrow() ? 124 : 196, r: 24, t: 10, b: 44 },
     xaxis: { title: "Citations across all answers", fixedrange: true, gridcolor: css("--line") },
     yaxis: { fixedrange: true, automargin: true }
   }), config);
@@ -300,8 +309,8 @@ function drawModels() {
 
 el("main-take").textContent =
   `Single-tool questions are close to solved. The honest weak spots are the multi-tool chains, ` +
-  `where a 3-billion-parameter model has to keep a plan in its head, and refusals, where saying ` +
-  `"the sources do not cover this" competes with the urge to be helpful.`;
+  `where a 3-billion-parameter model has to keep a plan in its head. Every wrong tool choice costs twice: ` +
+  `it wastes a step, and it can make the copilot decline a question it could have answered.`;
 el("sources-take").textContent =
   `Answers are grounded in four different kinds of source, not just retrieved text: handbook pages, ` +
   `synthetic work instructions, the SQL that actually ran, and the remaining-life API response.`;
@@ -324,7 +333,7 @@ function drawTable() {
       `<td>${pct(s.citation_coverage)}</td><td>${s.median_seconds} s</td></tr>`;
   });
   rows.push(
-    `<tr><td><strong>All held out</strong></td><td>${overall.questions}</td><td>${pct(overall.tool_exact)}</td>` +
+    `<tr><td><strong>All ${D.meta.split === "dev" ? "untuned" : "held out"}</strong></td><td>${overall.questions}</td><td>${pct(overall.tool_exact)}</td>` +
     `<td>${pct(overall.recall_at_k)}</td><td>${pct(overall.fact_coverage)}</td>` +
     `<td>${pct(overall.citation_coverage)}</td><td>${overall.median_seconds} s</td></tr>`
   );
